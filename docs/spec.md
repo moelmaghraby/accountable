@@ -15,6 +15,8 @@ Points the intent didn't settle, or where the brand and the intent pulled agains
 5. **Any status change goes in the timeline.** Every change of a contact's status writes a timeline entry, whether winning a deal made it or it was made by hand in the edit form, so the timeline stays complete. Likewise, a stage change made in the deal form records a "Moved from" entry, just as a drag on the board does.
 6. **Tables page their rows.** To stay quick with 1,000 deals, tables show 25 rows a page, with a choice of 25, 50 or 100, rather than one long scrolling list. Searching and sorting still cover every row.
 7. **"Today" is the computer's local date.** Late deals, follow-ups, the 90-day window on Won and Lost, and the 12-month charts all use the local date of the computer running Accountable. The backend reads the date through one function, so tests can set it.
+8. **The look is "Midnight hero".** Three mockups of the dashboard and pipeline were made from this spec: Airy (calm and spacious), Midnight hero (a dark panel leads each screen) and Bento ledger (dense and figure-led). Midnight hero was chosen because it looked the best of the three. Section 6 describes it in full.
+9. **Board columns share the width.** Six 280px columns don't fit on a 1440px screen, so the six columns share the content width equally, about 216px each at 1440px.
 
 ## 1. Product summary
 
@@ -163,7 +165,7 @@ The dashboard is the landing page at `/`. Its layout is in [Dashboard layout](#d
 - **DASH-1** Four headline figures: open pipeline (total value of open deals), expected revenue (RULE-9), revenue won this month, and win rate over the last 12 months (deals won ÷ deals closed, as a percentage). Each has a short comparison where it helps, such as "vs $38,200 last month". **[SC 6]**
 - **DASH-2** A line chart of revenue won by month and a bar chart of deals won by month, over the last 12 months up to and including this month, using `closed_at`. Months with nothing won show as zero. Hovering or focusing a point shows the month and its figure. **[SC 6, 7]**
 - **DASH-3** A sales funnel of the value reaching each stage (decision 3), New to Won, with each stage's value and the share of New's value that reached it. **[SC 6, 7]**
-- **DASH-4** A pipeline visual: a bar split by open stage, sized by each stage's total value, with the value and count of each. Clicking a stage opens the Pipeline. **[SC 7]**
+- **DASH-4** A pipeline visual: a block for each open stage, sized by its total value, with the value, count, share and expected revenue of each. Clicking a stage opens the Pipeline. **[SC 7]**
 - **DASH-5** Recent activity: the 10 newest activities of any kind, each with its type icon, description, the contact or deal it belongs to (linked) and how long ago it happened ("2 hours ago"). **[SC 6]**
 - **DASH-6** Follow-ups, in two groups: Overdue and Next 7 days (RULE-13), each sorted by date, earliest first. Each shows the description, the contact or deal (linked), the due date and a "Done" checkbox. Overdue dates are marked in Raspberry. **[SC 5, 6]**
 - **DASH-7** Every figure on the dashboard comes from the database when the page opens, so a deal just won or a follow-up just logged shows straight away. **[SC 6]**
@@ -332,7 +334,7 @@ After any save, the affected queries refresh (the record, its table, its timelin
 
 ## 6. Visual design
 
-The look follows the brand skill. The aim is sharp, calm and professional: white panels on a cool grey page, Midnight ink, and the brand colors used for meaning (stages, statuses, charts) rather than decoration. The three mockups in the next step choose between layouts within these rules.
+The look follows the brand skill and is called "Midnight hero" (decision 8). Each of the two main screens opens on one large rounded Midnight panel holding the screen's title and its most important figures, so the big picture comes first. Everything below it is white panels on the cool grey page, with Midnight ink and the brand colors used for meaning (stages, statuses, charts) rather than decoration. Other sections (Deals, Contacts, Organizations and the record pages) use the light panels only, with the title on the page, so the Midnight panel stays special to the dashboard and the pipeline.
 
 ### Color
 
@@ -357,15 +359,22 @@ Brand colors, with darker shades for text and fine marks so they meet AA on whit
 | `--cerulean` | `#118AB2` | Negotiation stage, links in large text, focus ring, chart marks | 4.0, 3.6 |
 | `--cerulean-ink` | `#0F789B` | Links and Cerulean text at normal size; fill behind small white text | 5.0, 4.5 |
 | `--raspberry` | `#EF476F` | Lost stage, Late and Overdue markers, destructive button fill with large or bold text | 3.6, 3.3 |
-| `--raspberry-ink` | `#D91342` | Raspberry text, and fill behind small white text such as the Late badge | 5.1, 4.6 |
+| `--raspberry-ink` | `#D91342` | Raspberry text, and fill behind small white text such as the Late badge and the Lost column heading | 5.1, 4.6 |
+| `--sea-mist` | `#CDD8DB` | Secondary text, labels and axis text on Midnight panels | 8.3 on Midnight |
+| `--mist-08` | Sea Mist at 8% (`rgb(205 216 219 / 8%)`) | Tiles inside a Midnight panel, such as the headline figures | |
 
-Tints for badge backgrounds and hover states are each brand color mixed with white (about 15%), always with the matching `-ink` color as text.
+Tints for badge backgrounds and hover states are each brand color mixed with white (about 15%), always with the matching `-ink` color as text: `#DAF9F1` Sea Green, `#FFF6E3` Marigold, `#DBEDF3` Cerulean, `#FDE3E9` Raspberry.
 
-**Stage colors** (decision 2): New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Raspberry. They appear as a dot and tint in column headings, stage badges, the pipeline visual and the funnel, always next to the stage name.
+**On Midnight panels** only three colors are used for text and marks: white for main figures and headings (12.1:1), `--sea-mist` for everything secondary (8.3:1), and the full brand Sea Green `#06D6A0` for the one figure or line that should stand out (6.4:1). Cerulean and Raspberry are never used on Midnight, because they fall below 3:1 on the tiles.
+
+**Stage colors** (decision 2): New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Raspberry. They appear as solid column headings on the board, as dots and tints in stage badges, and as fills in the pipeline visual and the funnel, always next to the stage name. Where a stage color carries small white text, it uses its darker shade: Negotiation `--cerulean-ink`, Lost `--raspberry-ink`. Sea Green, Marigold and Coral always carry Midnight text.
 
 **Status colors** (three side by side): Lead Coral, Qualified Marigold, Customer Sea Green, as tinted badges with the status name.
 
-**Charts:** won revenue uses Midnight for the line with a light Sea Green area fill below it; deals won uses `--sea-green-mark` bars. Stage-based charts use the stage colors, with `-mark` shades where the mark is thin. At most one gradient in the app: the soft area fill under the revenue line.
+**Charts:**
+- **Revenue won** sits inside the dashboard's Midnight panel, full width and about 260px tall. The line is Sea Green, 3px, with round joins. Below it, a Sea Green area fill fades from about 30% to nothing, the one gradient in the app. Points are Midnight circles with a Sea Green ring; the current month's point is solid Sea Green with a white ring and a dotted guide line down to the axis. The highest month is labelled with its figure in Sea Green. Grid lines are Sea Mist at 14%, axis labels Sea Mist in JetBrains Mono 12px (`$0` to `$100k`), month labels in Instrument Sans with the current month in white, 600. Hovering or focusing a point shows a white tooltip with the month, the number of deals and the revenue in Midnight.
+- **Deals won** is a white panel with the 12-month total as a large figure ("13 deals won since January") above `--sea-green-mark` bars, `--line` grid lines and the current month's label in Midnight, 600.
+- **Stage-based charts** use the stage colors, with `-mark` shades where a mark is thin.
 
 ### Type
 
@@ -385,42 +394,53 @@ Line height 1.5 for body text, 1.2 for headings. Sentence case for all titles, l
 
 ### Shape, space and depth
 
-- 4px spacing grid. Page padding 32px; gaps between panels 24px; padding inside panels 24px.
-- Radius: panels and dialogs 16px, cards and inputs 10px, buttons and badges 8px (badges fully rounded).
+- 4px spacing grid. Page padding 32px; gaps between panels 24px, on a 12-column grid; padding inside panels 24px, and 32px inside the Midnight panels.
+- Radius: panels, Midnight panels and dialogs 16px; tiles inside a Midnight panel and stage blocks 12px; cards and inputs 10px; buttons 8px; badges, chips and board column headings fully rounded.
 - Panels have no outline. They stand off the page with a soft shadow: `0 1px 2px rgb(7 59 76 / 6%), 0 4px 16px rgb(7 59 76 / 6%)`. A card being dragged lifts with a larger shadow and a slight tilt.
 - No borders on one edge of a panel or card, and no line across the top of the page. The top bar is a white panel with the same radius and shadow, set inside the page padding. Late cards are marked with a badge, not a colored edge.
-- Content width up to 1440px, centered. Designed for screens 1280px wide and up; it stays usable down to 1024px, where the board scrolls sideways.
+- Content width up to 1440px, centered. Designed for screens 1280px wide and up; it stays usable down to 1024px. The board's six columns share the width equally with 16px gaps (decision 9) and never get narrower than 200px; below that, the board scrolls sideways.
 
 ### Focus
 
-Every focusable element shows a 2px Cerulean ring with a 2px gap (`outline: 2px solid var(--cerulean); outline-offset: 2px`), on keyboard focus only (`:focus-visible`). Cerulean against white is 4.0:1, above the 3:1 needed.
+Every focusable element shows a 2px Cerulean ring with a 2px gap (`outline: 2px solid var(--cerulean); outline-offset: 2px`), on keyboard focus only (`:focus-visible`). Cerulean against white is 4.0:1, above the 3:1 needed. Inside a Midnight panel the ring is Sea Green instead (6.4:1), because Cerulean is too close to Midnight there.
 
 ### Components
 
-- **Buttons:** primary is Sea Green with Midnight text; secondary is white with Midnight text and a soft shadow; quiet buttons are text only. Destructive is `--raspberry-ink` with white text. Heights 36px (default) and 32px (in tables). Each screen has at most one primary button.
-- **Badges:** stage and status badges are tinted pills with a colored dot and the name. Late is a solid `--raspberry-ink` pill with white text: "Late".
+- **Buttons:** primary is Sea Green with Midnight text, 600, with a leading icon; on the dashboard and pipeline it sits at the top right of the Midnight panel ("New deal"). Secondary is white with Midnight text and a soft shadow. Quiet buttons are text only, in `--cerulean-ink` on white (with a Cerulean tint on hover) and in Sea Mist on Midnight; "View as table" and "Open pipeline" are quiet buttons with an icon. Destructive is `--raspberry-ink` with white text. Heights 36px (default) and 32px (quiet and in tables). Each screen has at most one primary button.
+- **Badges and chips:** stage and status badges are tinted pills with a colored dot and the name. Late is a solid `--raspberry-ink` pill with white text, 12px, 600: "Late". Counts beside a group heading are small round chips in JetBrains Mono: solid `--raspberry-ink` with white text for overdue, `--page` with `--ink-muted` text otherwise.
 - **Tables:** white panel; header row in 12px, 600, `--ink-muted`; rows 48px high with `--line` dividers between them; hover tints the row with `--page`. Numbers right-aligned in JetBrains Mono.
-- **Pipeline cards:** white, 10px radius, soft shadow, 12px padding. Deal name in 14px 600; organization in `--ink-muted`; value in JetBrains Mono at the bottom left and close date at the bottom right. Columns are tinted with their stage color at about 8%, 280px wide.
-- **Timeline:** a vertical list with a type icon in a tinted circle for each entry (note Marigold, call Sea Green, email Cerulean, system entries plain grey), connected by a light line.
+- **Board columns:** untinted, straight on the page background. Each column starts with a solid stage-colored heading pill, 40px tall and fully rounded, with the stage name (14px, 600), the card count in JetBrains Mono and a round 28px "+" button at the right (a 12% Midnight circle on the light pills, a 16% white circle on the dark ones). Under the pill, a line with the column's total value in JetBrains Mono at the left and "Expected $47,125" at the right in `--ink-muted`. Cards follow, 12px apart. Won and Lost end with the note "Deals closed more than 90 days ago are in Deals", with Deals as a link.
+- **Pipeline cards:** white, 10px radius, soft shadow, 12px padding, and a grab cursor; hover deepens the shadow. A late card has the Late pill at the top. Then the deal name in 14px, 600; the organization with a small building icon and the main contact with a small person icon, both 13px `--ink-muted`; and a footer with the value in JetBrains Mono 14px, 600 and the probability in 12px `--ink-muted` at the left, and the close date in JetBrains Mono 12px at the right, in `--raspberry-ink` 600 when the deal is late.
+- **Headline figure tiles** (inside the Midnight panel): `--mist-08` background, 12px radius, 20px padding. A Sea Mist label with a small icon, the figure in JetBrains Mono 32px, 600 in white, and a Sea Mist note below with its numbers in white ("vs $74,800 last month"). Revenue won this month is the one figure in Sea Green.
+- **Pipeline by stage:** four stage blocks side by side, 8px apart, each as wide as its share of the open value, at least 144px tall, 12px radius, filled with the stage color. Each block shows the stage name at the top and the value at the bottom, both 24px, 600 (the value in JetBrains Mono). Under each block: "6 deals · 18%" and "Expected $14,200" in `--ink-muted`. Clicking a block opens the Pipeline.
+- **Funnel:** one row per stage, New to Won. Each row has the stage dot and name at the left and the value and its share of New at the right, above a 32px track in `--page` with the stage-colored bar centered in it, as wide as its share. A footer note in a `--page` box sums it up: "40% of the value that entered New was won."
+- **Follow-ups:** two groups, Overdue and Next 7 days, each with a count chip. Each row has a checkbox, the description, the linked deal or contact below it in `--cerulean-ink` with a small icon, and the date at the right in JetBrains Mono (overdue dates in `--raspberry-ink`, 600). Rows tint with `--page` on hover.
+- **Timeline and recent activity:** a vertical list with a 32px type icon in a tinted circle for each entry (call Sea Green, email Cerulean, note Marigold, system entries `--page` with a muted icon), joined by a 2px `--line` rail. Each entry has the description (system entries in `--ink-muted`), the linked deal or contact below it in `--cerulean-ink`, and the time at the right in 12px `--ink-muted` ("2 hours ago").
 - **Dialogs:** white, 16px radius, 560px wide for forms, over a Midnight overlay at 40%.
 
 ### Layout
 
-**Top bar:** Accountable wordmark at the left in Instrument Sans 600, the five section links in the middle, nothing on the right in the MVP. Each section page starts with its title, a one-line description in `--ink-muted`, and the page's main action at the right.
+**Top bar:** a white panel, 64px tall, 16px radius, inside the page padding. At the left, the brand mark (a 32px Midnight square with 8px radius holding a Sea Green check) and "Accountable" in Instrument Sans 18px, 600. In the middle, the five section links as a segmented control: a `--page` track with 4px padding holding the links (14px, 500, `--ink-muted`), with the current section as a solid Midnight pill with white text. Nothing on the right in the MVP.
+
+**Other section pages** (Deals, Contacts, Organizations) start with the title on the page, a one-line description in `--ink-muted`, and the page's main action at the right, then a white panel with the table.
 
 **Record pages:** two columns. The left (about a third) is a details panel with the fields, Edit and Delete. The right holds linked records and the timeline, with "Log activity" at the top of the timeline.
 
 #### Dashboard layout
 
-1. Title "Dashboard", the serif accent line, and today's date.
-2. A row of four headline figure panels (DASH-1).
-3. The revenue won line chart (two-thirds width) beside the deals won bar chart (one-third).
-4. The pipeline visual and funnel (two-thirds) beside follow-ups (one-third).
-5. Recent activity (full width, or beside follow-ups if the mockup works better that way).
+1. The top bar.
+2. **The Midnight panel**, full width:
+   - At the top: "Dashboard" in white, the serif accent line in Sea Mist below it, and at the right today's date in JetBrains Mono ("Wednesday 2 December 2026") and the "New deal" button.
+   - A row of four headline figure tiles (DASH-1).
+   - The revenue won line chart across the full width, with its title, the 12-month total ("$511,550 won from January to December 2026"), a legend and "View as table".
+3. A row of white panels: pipeline by stage (8 of 12 columns) beside deals won by month (4 columns).
+4. A row of three equal white panels: the funnel, follow-ups, and recent activity.
 
 #### Pipeline layout
 
-Title with the board totals in a row of figures beside it, then the six columns side by side, scrolling sideways if the window is narrow. Each column scrolls on its own when it has more cards than fit.
+1. The top bar.
+2. **A slimmer Midnight panel**, full width: "Pipeline" in white with "Drag a card to change its stage or its place in a column." in Sea Mist below it; at the right, three `--mist-08` tiles for open deals, total value and expected revenue (JetBrains Mono 24px, white, with expected revenue in Sea Green), and the "New deal" button.
+3. The six columns side by side, sharing the width (decision 9). Each column grows with its cards and the page scrolls; with the large data set, a column longer than the window scrolls on its own.
 
 ### Tone
 
