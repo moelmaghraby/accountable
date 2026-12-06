@@ -24,9 +24,12 @@ export default defineConfig({
     timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone,
   },
   // perf.spec.ts loads the large data set, so it runs after everything else.
+  // CI leaves it out: GitHub's shared runners are too slow and uneven for its limits.
   projects: [
     { name: "main", testIgnore: /perf\.spec\.ts/ },
-    { name: "perf", testMatch: /perf\.spec\.ts/, dependencies: ["main"] },
+    ...(process.env.CI
+      ? []
+      : [{ name: "perf", testMatch: /perf\.spec\.ts/, dependencies: ["main"] }]),
   ],
   webServer: [
     {
