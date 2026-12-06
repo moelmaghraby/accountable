@@ -2,7 +2,7 @@
 
 ## Where we are
 
-The MVP is built and committed on the `mvp` branch. All nine phases of `docs/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm test` passes: the two type checks, 101 Vitest tests, 175 pytest tests and 58 Playwright tests.
+The MVP is built and committed on the `mvp` branch. All nine phases of `docs/changes/mvp/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm test` passes: the two type checks, 101 Vitest tests, 175 pytest tests and 58 Playwright tests.
 
 ## How to run it
 
@@ -16,10 +16,11 @@ The data lives in `data/accountable.db`, which git ignores.
 
 ## Done
 
-- `docs/intent.md`, `docs/spec.md` and `docs/plan.md`: the intent, the requirements and design, and the build plan.
+- `docs/spec.md`: the whole product as it stands today. The MVP's intent and build plan are in `docs/changes/mvp/`.
 - The backend (`backend/accountable/`): FastAPI with SQLAlchemy Core on SQLite. It has the records and business rules, the API, the dashboard figures from SQL, and the standard and large sample data.
 - The frontend (`frontend/src/`): React with Vite. It has the dashboard, the pipeline board with drag and drop by mouse and keyboard, the three tables, the three record pages, and the forms, timelines and follow-ups.
 - The tests: unit tests next to the code they test, and end-to-end tests in `e2e/`. The plan's Proof section is covered, including the accessibility, keyboard, empty-state and speed tests.
+- The docs were reorganized for future changes: each change has its own folder, `docs/changes/<branch name>/`, and `docs/spec.md` now describes the whole product as built. The review's small gaps against the spec (no message after a board move, forms accepting cents, the win-rate note's wording, the contact page's "New deal" button, and "View as table" only on the two monthly charts) are now written into the spec as the product's behavior.
 
 ## Checked by hand
 
@@ -85,12 +86,6 @@ The review against `docs/REVIEW.md` found one Important bug, which is fixed, and
   - **Two quick board moves that both fail** can leave the first one showing until the next refresh. This is rare, and it needs a different way to undo optimistic moves.
   - **After deleting from a row menu, focus lands on the page**, because the menu's button is gone (A11Y-2). This needs a rule for where focus goes instead.
   - **The backend doesn't check the `Host` header.** A page using DNS rebinding could read the API. Adding `TrustedHostMiddleware` for `localhost` and `127.0.0.1` would close it.
-  - **Small gaps against the spec:**
-    - A board move shows no confirmation message (APP-3).
-    - Forms accept cents (RULE-15).
-    - The win-rate note's wording isn't the plan's.
-    - The contact page has an extra "New deal" button.
-    - The funnel and pipeline-by-stage have no "View as table" control (DASH-8, if it applies to them).
 - Check `npm run dev` on Linux and Windows (RUN-1 says it works the same there). Only macOS was checked.
 
 ## Later
