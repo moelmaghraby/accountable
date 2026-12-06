@@ -15,7 +15,10 @@
     "test": "node scripts/test.mjs",
     "test:unit": "node scripts/test.mjs --unit",
     "test:e2e": "node scripts/test.mjs --e2e",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "node scripts/format.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

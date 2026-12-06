@@ -1,5 +1,5 @@
 import { DndContext } from "@dnd-kit/core";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { deal } from "../../test/factories";
@@ -7,7 +7,11 @@ import { renderWithProviders } from "../../test/render";
 import type { Stage } from "../../lib/stages";
 import { Column } from "./Column";
 
-function renderColumn(stage: Stage, cards = [deal(stage)], totals = { count: cards.length, value_cents: 4_712_500, expected_cents: 2_356_250 }) {
+function renderColumn(
+  stage: Stage,
+  cards = [deal(stage)],
+  totals = { count: cards.length, value_cents: 4_712_500, expected_cents: 2_356_250 },
+) {
   const onAdd = vi.fn();
   renderWithProviders(
     <DndContext>
@@ -57,4 +61,37 @@ test("a long column renders its first batch of cards, counting them all", () => 
   expect(screen.getAllByRole("link")).toHaveLength(20);
   expect(screen.getByLabelText("45 deals")).toBeInTheDocument();
   expect(screen.getByText("Loading more deals")).toBeInTheDocument();
+});
+
+test("when the end of a long column scrolls into view, the next batch appears", () => {
+  const observers: Array<{ callback: IntersectionObserverCallback; disconnected: boolean }> = [];
+  class FakeIntersectionObserver {
+    private record: (typeof observers)[number];
+    constructor(callback: IntersectionObserverCallback) {
+      this.record = { callback, disconnected: false };
+      observers.push(this.record);
+    }
+    observe() {}
+    disconnect() {
+      this.record.disconnected = true;
+    }
+  }
+  vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+  function scrollEnd(isIntersecting: boolean) {
+    const current = observers.filter((observer) => !observer.disconnected).at(-1);
+    const entry = { isIntersecting } as IntersectionObserverEntry;
+    act(() => current?.callback([entry], {} as IntersectionObserver));
+  }
+
+  const cards = Array.from({ length: 45 }, () => deal("new"));
+  renderColumn("new", cards, { count: 45, value_cents: 0, expected_cents: 0 });
+  scrollEnd(false);
+  expect(screen.getAllByRole("link")).toHaveLength(20);
+  scrollEnd(true);
+  expect(screen.getAllByRole("link")).toHaveLength(40);
+  scrollEnd(true);
+  expect(screen.getAllByRole("link")).toHaveLength(45);
+  expect(screen.queryByText("Loading more deals")).not.toBeInTheDocument();
+  expect(observers.every((observer) => observer.disconnected)).toBe(true);
+  vi.unstubAllGlobals();
 });

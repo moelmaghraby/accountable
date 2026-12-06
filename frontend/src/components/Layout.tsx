@@ -32,7 +32,9 @@ export function Layout() {
                   <NavLink
                     to={section.to}
                     end={section.end}
-                    className={({ isActive }) => (isActive ? `${styles.link} ${styles.current}` : styles.link)}
+                    className={({ isActive }) =>
+                      isActive ? `${styles.link} ${styles.current}` : styles.link
+                    }
                   >
                     {section.label}
                   </NavLink>

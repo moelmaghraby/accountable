@@ -1,12 +1,18 @@
 """Activity endpoints and the shared timeline query."""
 
 from fastapi import APIRouter, HTTPException, Response
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, select, update
 
 from accountable import clock
 from accountable.db import SYSTEM_KINDS, activities, contacts, deals
-from accountable.routers import Conn, check_links, not_found
-from accountable.schemas import CHOOSE_PARENT, Activity, ActivityCreate, ActivityUpdate, ValidationFailed
+from accountable.routers import Conn, check_links, insert_row, not_found
+from accountable.schemas import (
+    CHOOSE_PARENT,
+    Activity,
+    ActivityCreate,
+    ActivityUpdate,
+    ValidationFailed,
+)
 
 router = APIRouter(tags=["activities"])
 
@@ -32,8 +38,12 @@ def activity_out(row) -> dict:
     contact_name = activity.pop("contact_name")
     deal_name = activity.pop("deal_name")
     activity["is_system"] = activity["kind"] in SYSTEM_KINDS
-    activity["contact"] = {"id": activity["contact_id"], "name": contact_name} if activity["contact_id"] else None
-    activity["deal"] = {"id": activity["deal_id"], "name": deal_name} if activity["deal_id"] else None
+    activity["contact"] = (
+        {"id": activity["contact_id"], "name": contact_name} if activity["contact_id"] else None
+    )
+    activity["deal"] = (
+        {"id": activity["deal_id"], "name": deal_name} if activity["deal_id"] else None
+    )
     return activity
 
 
@@ -51,7 +61,9 @@ def _get(conn: Connection, activity_id: int) -> dict:
 
 def _refuse_system(activity: dict) -> None:
     if activity["is_system"]:
-        raise HTTPException(status_code=409, detail="Timeline entries made by Accountable can't be changed")
+        raise HTTPException(
+            status_code=409, detail="Timeline entries made by Accountable can't be changed"
+        )
 
 
 @router.post("/activities", response_model=Activity, status_code=201)
@@ -62,7 +74,7 @@ def create_activity(payload: ActivityCreate, conn: Conn):
     check_links(conn, fields)
     now = clock.now()
     fields["occurred_at"] = fields["occurred_at"] or now
-    new_id = conn.execute(insert(activities).values(**fields, created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = insert_row(conn, activities, **fields, created_at=now, updated_at=now)
     return _get(conn, new_id)
 
 
@@ -74,7 +86,9 @@ def update_activity(activity_id: int, payload: ActivityUpdate, conn: Conn):
         del fields["follow_up_done"]
     if fields:
         conn.execute(
-            update(activities).where(activities.c.id == activity_id).values(**fields, updated_at=clock.now())
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**fields, updated_at=clock.now())
         )
     return _get(conn, activity_id)
 

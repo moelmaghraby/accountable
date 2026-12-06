@@ -58,7 +58,11 @@ export function PipelinePage() {
       ) : (
         <Board board={pipeline.data} onAdd={onAdd} />
       )}
-      <DealForm open={adding !== null} onOpenChange={(open) => !open && setAdding(null)} initial={adding ?? undefined} />
+      <DealForm
+        open={adding !== null}
+        onOpenChange={(open) => !open && setAdding(null)}
+        initial={adding ?? undefined}
+      />
     </>
   );
 }

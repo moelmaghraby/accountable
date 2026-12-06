@@ -11,7 +11,13 @@ const contacts = [
   { id: 4, name: "Daniel Okafor" },
 ];
 
-function Harness({ initial = null, preferredIds }: { initial?: number | null; preferredIds?: number[] }) {
+function Harness({
+  initial = null,
+  preferredIds,
+}: {
+  initial?: number | null;
+  preferredIds?: number[];
+}) {
   const [value, setValue] = useState<number | null>(initial);
   return (
     <>
@@ -22,7 +28,9 @@ function Harness({ initial = null, preferredIds }: { initial?: number | null; pr
         value={value}
         onChange={setValue}
         options={contacts}
-        preferred={preferredIds ? { label: "Contacts at Brightwater", ids: preferredIds } : undefined}
+        preferred={
+          preferredIds ? { label: "Contacts at Brightwater", ids: preferredIds } : undefined
+        }
         othersLabel="Other contacts"
       />
       <output data-testid="value">{String(value)}</output>

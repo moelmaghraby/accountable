@@ -52,9 +52,17 @@ def test_totals(client, make):
     make.deal(stage="lost", value_cents=50_00)
     board = client.get("/api/pipeline").json()
     cols = {c["stage"]: c for c in board["columns"]}
-    assert (cols["new"]["count"], cols["new"]["value_cents"], cols["new"]["expected_cents"]) == (2, 433_33, 43_33)
+    assert (cols["new"]["count"], cols["new"]["value_cents"], cols["new"]["expected_cents"]) == (
+        2,
+        433_33,
+        43_33,
+    )
     assert (cols["proposal"]["count"], cols["proposal"]["expected_cents"]) == (1, 500_01)
-    assert (cols["won"]["count"], cols["won"]["value_cents"], cols["won"]["expected_cents"]) == (1, 9_999_00, 9_999_00)
+    assert (cols["won"]["count"], cols["won"]["value_cents"], cols["won"]["expected_cents"]) == (
+        1,
+        9_999_00,
+        9_999_00,
+    )
     assert cols["lost"]["expected_cents"] == 0
     # Overall totals count open deals only, rounded once at the end.
     assert board["totals"] == {"count": 3, "value_cents": 1_433_34, "expected_cents": 543_34}

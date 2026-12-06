@@ -50,13 +50,19 @@ test("choosing Won fills today's close date", async () => {
 
 test("the chosen organization's contacts are listed first", async () => {
   setup();
-  await waitFor(() => expect(screen.getByRole("button", { name: /Organization/ })).toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /Organization/ })).toBeInTheDocument(),
+  );
   await userEvent.click(screen.getByRole("button", { name: /Organization/ }));
   await userEvent.click(await screen.findByRole("option", { name: "Brightwater Analytics" }));
   await userEvent.click(screen.getByRole("button", { name: /Main contact/ }));
   const heading = await screen.findByText("Contacts at Brightwater Analytics");
   const list = heading.closest("[cmdk-list]") as HTMLElement;
-  expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual(["None", "Ben Bright", "Cara Bright", "Ana Other"]);
+  expect(
+    within(list)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["None", "Ben Bright", "Cara Bright", "Ana Other"]);
 });
 
 test("value takes dollars and is sent in cents", async () => {
@@ -107,14 +113,22 @@ test("a stage change keeps a probability typed back to its old value (RULE-2)", 
   expect(probability).toHaveValue("50");
   await userEvent.clear(probability);
   await userEvent.type(probability, "25");
-  expect(await savedPatch(calls)).toEqual({ stage: "proposal", probability: 25, close_date: "2026-12-20" });
+  expect(await savedPatch(calls)).toEqual({
+    stage: "proposal",
+    probability: 25,
+    close_date: "2026-12-20",
+  });
 });
 
 test("moving a Won deal to Lost saves the close date the form shows (RULE-3)", async () => {
   const calls = setupEdit(deal("won", { close_date: "2026-10-01", closed_at: "2026-10-01" }));
   await userEvent.selectOptions(await screen.findByRole("combobox", { name: /Stage/ }), "lost");
   expect(screen.getByLabelText(/Close date/)).toHaveValue("2026-10-01");
-  expect(await savedPatch(calls)).toEqual({ stage: "lost", probability: 0, close_date: "2026-10-01" });
+  expect(await savedPatch(calls)).toEqual({
+    stage: "lost",
+    probability: 0,
+    close_date: "2026-10-01",
+  });
 });
 
 test("choosing Won and then an open stage puts the old close date back", async () => {

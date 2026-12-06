@@ -27,7 +27,11 @@ export function StageControl({ deal }: { deal: Deal }) {
         Stage
       </span>
       <Select.Root value={deal.stage} onValueChange={change} disabled={save.isPending}>
-        <Select.Trigger className={styles.trigger} aria-labelledby="stage-control-label" style={{ background: info.tint, color: info.ink }}>
+        <Select.Trigger
+          className={styles.trigger}
+          aria-labelledby="stage-control-label"
+          style={{ background: info.tint, color: info.ink }}
+        >
           <span className={styles.dot} style={{ background: info.mark }} aria-hidden />
           <Select.Value />
           <Select.Icon className={styles.icon}>
@@ -39,7 +43,11 @@ export function StageControl({ deal }: { deal: Deal }) {
             <Select.Viewport>
               {STAGES.map((stage) => (
                 <Select.Item key={stage} value={stage} className={styles.item}>
-                  <span className={styles.dot} style={{ background: STAGE_INFO[stage].mark }} aria-hidden />
+                  <span
+                    className={styles.dot}
+                    style={{ background: STAGE_INFO[stage].mark }}
+                    aria-hidden
+                  />
                   <Select.ItemText>{STAGE_INFO[stage].label}</Select.ItemText>
                   <Select.ItemIndicator className={styles.check}>
                     <Check size={14} aria-hidden />

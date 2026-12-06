@@ -20,7 +20,11 @@ export function isLate(stage: Stage, closeDate: string | null, today: string): b
 export type FollowUpBucket = "overdue" | "upcoming" | null;
 
 /** RULE-13: overdue before today; upcoming from today to 7 days from today, both included. */
-export function followUpBucket(followUpDate: string | null, done: boolean, today: string): FollowUpBucket {
+export function followUpBucket(
+  followUpDate: string | null,
+  done: boolean,
+  today: string,
+): FollowUpBucket {
   if (followUpDate === null || done) return null;
   if (followUpDate < today) return "overdue";
   const lastDay = format(addDays(parseDate(today), 7), "yyyy-MM-dd");
@@ -43,7 +47,9 @@ function totalsOf(cards: Deal[]): Totals {
   return {
     count: cards.length,
     value_cents: cards.reduce((sum, card) => sum + card.value_cents, 0),
-    expected_cents: expectedCents(cards.map((card) => [card.value_cents, card.probability] as const)),
+    expected_cents: expectedCents(
+      cards.map((card) => [card.value_cents, card.probability] as const),
+    ),
   };
 }
 
@@ -58,7 +64,12 @@ export function boardTotals(board: Pipeline): Pipeline {
  * The board after a move, for the optimistic update (PIPE-2, PIPE-4): the card at its new
  * place, with the stage rules applied (RULE-2 to RULE-4) and the totals recalculated.
  */
-export function applyMove(board: Pipeline, dealId: number, toStage: Stage, toIndex: number): Pipeline {
+export function applyMove(
+  board: Pipeline,
+  dealId: number,
+  toStage: Stage,
+  toIndex: number,
+): Pipeline {
   const from = board.columns.find((column) => column.cards.some((card) => card.id === dealId));
   if (!from) return board;
   const card = from.cards.find((c) => c.id === dealId)!;

@@ -16,7 +16,10 @@ export const MoveToMenu = memo(function MoveToMenu({
   const { name, stage } = deal;
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className={styles.moveTrigger} aria-label={`Move ${name} to another stage`}>
+      <DropdownMenu.Trigger
+        className={styles.moveTrigger}
+        aria-label={`Move ${name} to another stage`}
+      >
         <ArrowRightLeft size={14} aria-hidden />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

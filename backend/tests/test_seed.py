@@ -4,12 +4,12 @@ from collections import Counter
 from datetime import date, timedelta
 
 import pytest
+from conftest import TODAY
 from sqlalchemy import func, select
 
 from accountable import db, rules, seed
 from accountable.db import activities, contacts, deals, organizations
 from accountable.routers.dashboard import build_dashboard
-from conftest import TODAY
 
 
 @pytest.fixture
@@ -32,7 +32,12 @@ def test_standard_counts(seeded):
     assert Counter(c["status"] for c in people) == {"lead": 16, "qualified": 12, "customer": 12}
     assert len(all_deals) == 40
     assert Counter(d["stage"] for d in all_deals) == {
-        "new": 6, "qualified": 6, "proposal": 5, "negotiation": 5, "won": 13, "lost": 5
+        "new": 6,
+        "qualified": 6,
+        "proposal": 5,
+        "negotiation": 5,
+        "won": 13,
+        "lost": 5,
     }
     assert 110 <= seeded.execute(select(func.count()).select_from(activities)).scalar_one() <= 130
 
@@ -54,14 +59,20 @@ def test_three_or_four_late_deals_in_two_stages(seeded):
 
 
 def test_open_close_dates_over_next_four_months(seeded):
-    dates = [d["close_date"] for d in rows(seeded, deals) if d["stage"] in rules.OPEN_STAGES and d["close_date"]]
+    dates = [
+        d["close_date"]
+        for d in rows(seeded, deals)
+        if d["stage"] in rules.OPEN_STAGES and d["close_date"]
+    ]
     assert max(dates) <= TODAY + timedelta(days=125)
     assert any(d > TODAY + timedelta(days=60) for d in dates)
 
 
 def test_follow_ups(seeded):
     acts = rows(seeded, activities)
-    buckets = Counter(rules.follow_up_bucket(a["follow_up_date"], a["follow_up_done"], TODAY) for a in acts)
+    buckets = Counter(
+        rules.follow_up_bucket(a["follow_up_date"], a["follow_up_done"], TODAY) for a in acts
+    )
     assert 4 <= buckets["upcoming"] <= 6
     assert buckets["overdue"] == 3
     assert sum(1 for a in acts if a["follow_up_done"]) == 5
@@ -69,7 +80,9 @@ def test_follow_ups(seeded):
 
 def test_closed_deals_in_last_90_days(seeded):
     cutoff = rules.board_cutoff(TODAY)
-    recent = Counter(d["stage"] for d in rows(seeded, deals) if d["closed_at"] and d["closed_at"] >= cutoff)
+    recent = Counter(
+        d["stage"] for d in rows(seeded, deals) if d["closed_at"] and d["closed_at"] >= cutoff
+    )
     assert recent["won"] >= 3
     assert recent["lost"] >= 2
 
@@ -88,7 +101,9 @@ def test_history_entries(seeded):
     assert len(stage_entries) == len(past_new)
     assert all(a["occurred_at"].date() <= TODAY for a in acts)
     user = [a for a in acts if a["kind"] in ("call", "email", "note")]
-    assert {a["contact_id"] for a in user if a["contact_id"]} == {c["id"] for c in rows(seeded, contacts)}
+    assert {a["contact_id"] for a in user if a["contact_id"]} == {
+        c["id"] for c in rows(seeded, contacts)
+    }
 
 
 def test_board_positions_follow_column_order(seeded):
@@ -121,13 +136,18 @@ def test_a_month_later_is_the_same_data_shifted(seeded, fixed_clock):
     shift = later - TODAY
 
     def plain(deal):
-        return {k: deal[k] for k in ("name", "stage", "value_cents", "probability", "main_contact_id")}
+        return {
+            k: deal[k] for k in ("name", "stage", "value_cents", "probability", "main_contact_id")
+        }
 
     assert [plain(d) for d in after["deals"]] == [plain(d) for d in before["deals"]]
     for old, new in zip(before["deals"], after["deals"], strict=True):
         if old["stage"] == "won":
             # Won deals keep their place in the months: the same day, a month later.
-            assert (new["close_date"].day, new["close_date"].month) == (old["close_date"].day, old["close_date"].month % 12 + 1)
+            assert (new["close_date"].day, new["close_date"].month) == (
+                old["close_date"].day,
+                old["close_date"].month % 12 + 1,
+            )
         elif old["close_date"] is not None:
             assert new["close_date"] - old["close_date"] == shift
     assert [c["name"] for c in after["contacts"]] == [c["name"] for c in before["contacts"]]
@@ -146,7 +166,9 @@ def test_command_prompt_text(client, monkeypatch):
     prompts = []
     monkeypatch.setattr("builtins.input", lambda prompt: prompts.append(prompt) or "yes")
     seed.main([])
-    assert prompts == ["This deletes all your data and loads the sample data. Type yes to continue. "]
+    assert prompts == [
+        "This deletes all your data and loads the sample data. Type yes to continue. "
+    ]
     assert len(client.get("/api/organizations").json()) == 12
 
 
@@ -168,6 +190,9 @@ def test_large_set(client, conn):
     assert count(contacts) == 400
     assert count(deals) == 1000
     assert 4900 <= count(activities) <= 5100
-    open_share = conn.execute(select(func.count()).where(deals.c.stage.in_(rules.OPEN_STAGES))).scalar_one() / 1000
+    open_share = (
+        conn.execute(select(func.count()).where(deals.c.stage.in_(rules.OPEN_STAGES))).scalar_one()
+        / 1000
+    )
     assert 0.55 <= open_share <= 0.65
     db.dispose_engines()

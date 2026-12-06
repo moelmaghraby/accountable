@@ -46,7 +46,11 @@ export function DashboardPage() {
         )}
       </MidnightPanel>
       {dashboard.data === undefined ? (
-        <LoadState what="the dashboard" error={dashboard.error} onRetry={() => dashboard.refetch()} />
+        <LoadState
+          what="the dashboard"
+          error={dashboard.error}
+          onRetry={() => dashboard.refetch()}
+        />
       ) : (
         <>
           <div className={styles.rowTwo}>

@@ -25,5 +25,5 @@ export function readTokens(): Record<TokenName, string> {
 }
 
 export function useTokens(): Record<TokenName, string> {
-  return useMemo(readTokens, []);
+  return useMemo(() => readTokens(), []);
 }

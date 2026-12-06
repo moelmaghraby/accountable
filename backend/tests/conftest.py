@@ -73,7 +73,9 @@ def conn(client):
 
 
 def _ok(response, status=(200, 201)):
-    assert response.status_code in (status if isinstance(status, tuple) else (status,)), response.text
+    assert response.status_code in (status if isinstance(status, tuple) else (status,)), (
+        response.text
+    )
     return response.json() if response.content else None
 
 
@@ -87,10 +89,14 @@ class Factory:
         return f"{prefix} {self.counter}"
 
     def org(self, **fields):
-        return _ok(self.client.post("/api/organizations", json={"name": self._name("Org"), **fields}))
+        return _ok(
+            self.client.post("/api/organizations", json={"name": self._name("Org"), **fields})
+        )
 
     def contact(self, **fields):
-        return _ok(self.client.post("/api/contacts", json={"name": self._name("Contact"), **fields}))
+        return _ok(
+            self.client.post("/api/contacts", json={"name": self._name("Contact"), **fields})
+        )
 
     def deal(self, **fields):
         body = {"name": self._name("Deal"), "stage": "new", "value_cents": 100_000, **fields}
@@ -104,7 +110,11 @@ class Factory:
         return _ok(self.client.patch(f"/api/{area}/{record_id}", json=fields))
 
     def move(self, deal_id: int, stage: str, position: int):
-        return _ok(self.client.post(f"/api/deals/{deal_id}/move", json={"stage": stage, "position": position}))
+        return _ok(
+            self.client.post(
+                f"/api/deals/{deal_id}/move", json={"stage": stage, "position": position}
+            )
+        )
 
     def get(self, path: str):
         return _ok(self.client.get(f"/api{path}"))

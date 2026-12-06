@@ -12,7 +12,12 @@ export const NO_WINS = "No deals won in the last 12 months.";
 export function useChartView() {
   const [asTable, setAsTable] = useState(false);
   const toggle = (
-    <Button variant="quiet" size="small" icon={asTable ? BarChart3 : Table2} onClick={() => setAsTable((v) => !v)}>
+    <Button
+      variant="quiet"
+      size="small"
+      icon={asTable ? BarChart3 : Table2}
+      onClick={() => setAsTable((v) => !v)}
+    >
       {asTable ? "View as chart" : "View as table"}
     </Button>
   );

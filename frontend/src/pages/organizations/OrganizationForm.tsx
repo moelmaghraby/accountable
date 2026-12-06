@@ -16,7 +16,12 @@ interface OrganizationFormProps {
   onSaved?: (organization: Organization) => void;
 }
 
-export function OrganizationForm({ open, onOpenChange, organization, onSaved }: OrganizationFormProps) {
+export function OrganizationForm({
+  open,
+  onOpenChange,
+  organization,
+  onSaved,
+}: OrganizationFormProps) {
   const organizations = useOrganizations();
   const save = useSave((body: Record<string, unknown>) =>
     organization
@@ -25,9 +30,11 @@ export function OrganizationForm({ open, onOpenChange, organization, onSaved }: 
   );
   const industries = useMemo(
     () =>
-      [...new Set((organizations.data ?? []).map((o) => o.industry).filter((i): i is string => !!i))].sort((a, b) =>
-        a.localeCompare(b),
-      ),
+      [
+        ...new Set(
+          (organizations.data ?? []).map((o) => o.industry).filter((i): i is string => !!i),
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
     [organizations.data],
   );
 
@@ -54,7 +61,9 @@ export function OrganizationForm({ open, onOpenChange, organization, onSaved }: 
           industry: emptyToNull(values.industry),
           notes: emptyToNull(values.notes),
         };
-        const saved = await save.mutateAsync(organization ? changedBody(body, changed as string[]) : body);
+        const saved = await save.mutateAsync(
+          organization ? changedBody(body, changed as string[]) : body,
+        );
         toast.success("Organization saved");
         onSaved?.(saved);
       }}
@@ -62,7 +71,11 @@ export function OrganizationForm({ open, onOpenChange, organization, onSaved }: 
       {({ register, formState: { errors } }) => (
         <>
           <Field id="org-name" label="Name" required error={errors.name?.message}>
-            <TextInput {...register("name")} {...fieldAria("org-name", errors.name?.message)} autoComplete="off" />
+            <TextInput
+              {...register("name")}
+              {...fieldAria("org-name", errors.name?.message)}
+              autoComplete="off"
+            />
           </Field>
           <Field id="org-website" label="Website" error={errors.website?.message}>
             <TextInput

@@ -46,3 +46,22 @@ test("formatPercent", () => {
   expect(formatPercent(1)).toBe("100%");
   expect(formatPercent(null)).toBe("–");
 });
+
+test("axis labels for negative amounts keep the sign", () => {
+  expect(formatMoneyAxis(-50000)).toBe("-$500");
+  expect(formatMoneyAxis(-250000)).toBe("-$2.5k");
+  expect(formatMoneyAxis(-120000000)).toBe("-$1.2M");
+});
+
+test("centsToInput shows nothing for a missing value", () => {
+  expect(centsToInput(undefined)).toBe("");
+  expect(centsToInput(5)).toBe("0.05");
+});
+
+test("parseDollars rejects values too large to store exactly", () => {
+  expect(parseDollars("99999999999999999")).toBeNull();
+});
+
+test("formatPercent shows a dash for a missing share", () => {
+  expect(formatPercent(undefined)).toBe("–");
+});

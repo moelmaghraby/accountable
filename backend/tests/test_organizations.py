@@ -2,7 +2,9 @@
 
 
 def test_create_read_list(client, make):
-    created = make.org(name="  Northwind Traders  ", website="northwind.com", industry="Retail", notes="")
+    created = make.org(
+        name="  Northwind Traders  ", website="northwind.com", industry="Retail", notes=""
+    )
     assert created["name"] == "Northwind Traders"  # trimmed
     assert created["notes"] is None  # empty optional text becomes null
     assert created["website"] == "northwind.com"
@@ -76,7 +78,9 @@ def test_detail_lists_open_deals_by_close_date_then_closed_deals_newest_first(cl
     org = make.org()
 
     def deal(stage, close_date):
-        return make.deal(organization_id=org["id"], stage=stage, value_cents=100_00, close_date=close_date)["id"]
+        return make.deal(
+            organization_id=org["id"], stage=stage, value_cents=100_00, close_date=close_date
+        )["id"]
 
     undated = deal("new", None)
     later = deal("new", "2027-03-01")

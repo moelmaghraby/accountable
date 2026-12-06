@@ -3,16 +3,18 @@
 from datetime import timedelta
 
 import pytest
+from conftest import TODAY
 from fastapi.testclient import TestClient
 
 from accountable import rules
 from accountable.main import app
-from conftest import TODAY
 
 
 def column_ids(client, stage):
     board = client.get("/api/pipeline").json()
-    return [card["id"] for card in next(c for c in board["columns"] if c["stage"] == stage)["cards"]]
+    return [
+        card["id"] for card in next(c for c in board["columns"] if c["stage"] == stage)["cards"]
+    ]
 
 
 def column_of(make, stage, count):
@@ -32,9 +34,11 @@ def test_move_within_column_to_top_middle_bottom(client, make):
 
 
 def test_positions_are_renumbered_without_gaps(client, make, conn):
-    a, b, c = column_of(make, "new", 3)
+    a, _, _ = column_of(make, "new", 3)
     make.move(a, "new", 2)
-    positions = [card["board_position"] for card in client.get("/api/pipeline").json()["columns"][0]["cards"]]
+    positions = [
+        card["board_position"] for card in client.get("/api/pipeline").json()["columns"][0]["cards"]
+    ]
     assert positions == [0, 1, 2]
 
 
@@ -61,7 +65,7 @@ def test_position_past_end_is_clamped(client, make):
 
 
 def test_entries_only_for_stage_changes(client, make):
-    a, b = column_of(make, "proposal", 2)
+    a, _ = column_of(make, "proposal", 2)
     make.move(a, "proposal", 1)
     assert client.get(f"/api/deals/{a}/timeline").json() == []
     make.move(a, "negotiation", 0)
@@ -88,7 +92,10 @@ def test_move_into_won_applies_closing_rules(client, make):
 
 def test_move_within_won_with_hidden_deals(client, make, fixed_clock):
     # Two deals won long ago, now hidden from the board.
-    old = [make.deal(stage="won", close_date=(TODAY - timedelta(days=d)).isoformat())["id"] for d in (200, 120)]
+    old = [
+        make.deal(stage="won", close_date=(TODAY - timedelta(days=d)).isoformat())["id"]
+        for d in (200, 120)
+    ]
     recent = column_of(make, "won", 3)  # closed today, visible
     assert column_ids(client, "won") == recent
     top, middle, bottom = recent
@@ -115,7 +122,7 @@ def test_move_into_won_counts_only_visible_cards(client, make):
 
 def test_failed_stage_rules_save_nothing(db_path, fixed_clock, make, monkeypatch):
     contact = make.contact()
-    a, b = column_of(make, "negotiation", 2)
+    a, _ = column_of(make, "negotiation", 2)
     make.patch("deals", a, main_contact_id=contact["id"])
     before = make.get("/pipeline")
 
@@ -131,16 +138,26 @@ def test_failed_stage_rules_save_nothing(db_path, fixed_clock, make, monkeypatch
 
 
 def test_response_totals_equal_pipeline(client, make):
-    for stage, value in [("new", 100_00), ("proposal", 333_33), ("negotiation", 999_99), ("won", 5_000_00)]:
+    for stage, value in [
+        ("new", 100_00),
+        ("proposal", 333_33),
+        ("negotiation", 999_99),
+        ("won", 5_000_00),
+    ]:
         make.deal(stage=stage, value_cents=value)
     deal = make.deal(stage="qualified", value_cents=1_234_56)
     result = make.move(deal["id"], "proposal", 1)
     board = client.get("/api/pipeline").json()
     assert result["totals"] == board["totals"]
-    assert result["columns"] == [{k: c[k] for k in ("stage", "count", "value_cents", "expected_cents")} for c in board["columns"]]
+    assert result["columns"] == [
+        {k: c[k] for k in ("stage", "count", "value_cents", "expected_cents")}
+        for c in board["columns"]
+    ]
 
 
-@pytest.mark.parametrize("body", [{"stage": "nowhere", "position": 0}, {"stage": "new", "position": -1}])
+@pytest.mark.parametrize(
+    "body", [{"stage": "nowhere", "position": 0}, {"stage": "new", "position": -1}]
+)
 def test_bad_move_is_refused(client, make, body):
     deal = make.deal()
     assert client.post(f"/api/deals/{deal['id']}/move", json=body).status_code == 422

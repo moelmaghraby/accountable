@@ -11,7 +11,14 @@ TODAY = date(2026, 12, 2)
 
 @pytest.mark.parametrize(
     ("stage", "probability"),
-    [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)],
+    [
+        ("new", 10),
+        ("qualified", 25),
+        ("proposal", 50),
+        ("negotiation", 75),
+        ("won", 100),
+        ("lost", 0),
+    ],
 )
 def test_usual_probability(stage, probability):
     assert rules.usual_probability(stage) == probability

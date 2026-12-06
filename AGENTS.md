@@ -13,6 +13,12 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 - `docs/STATUS.md`: what's done so far
 - `docs/REVIEW.md`: how changes are reviewed
 
+## Checks
+
+Run `npm run check` when you finish a piece of work, and fix what it finds until it passes. It runs gitleaks, Prettier and ESLint for the frontend, ruff format and ruff check for the backend, tsc and ty, and `npm test` with at least 80% unit test coverage, and fails if any of them fails. `npm run check:quick` does the same without the end-to-end tests. `npm run format` fixes the formatting.
+
+Don't weaken a rule to make a check pass (no disable comments, ignores, `any` or lowered thresholds). If a rule doesn't suit this project, ask first.
+
 ## Changes
 
 Each change has its own folder, `docs/changes/<branch name>/`, named after its git branch. For example, the MVP was built on the `mvp` branch, so its folder is `docs/changes/mvp/`. The folder holds:

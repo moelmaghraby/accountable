@@ -23,7 +23,13 @@ function Tile({
         <Icon size={14} aria-hidden />
         {label}
       </dt>
-      <dd className={highlight ? `${styles.tileFigure} ${styles.highlight} mono` : `${styles.tileFigure} mono`}>{figure}</dd>
+      <dd
+        className={
+          highlight ? `${styles.tileFigure} ${styles.highlight} mono` : `${styles.tileFigure} mono`
+        }
+      >
+        {figure}
+      </dd>
       <dd className={styles.tileNote}>{note}</dd>
     </div>
   );

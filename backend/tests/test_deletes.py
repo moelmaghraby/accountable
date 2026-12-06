@@ -30,10 +30,17 @@ def test_deleting_contact_deletes_their_activities_keeps_deals(client, make, con
     assert impact == {"activities": 6, "deals": 2}
 
     client.delete(f"/api/contacts/{contact['id']}")
-    assert conn.execute(select(func.count()).where(activities.c.contact_id == contact["id"])).scalar_one() == 0
+    assert (
+        conn.execute(
+            select(func.count()).where(activities.c.contact_id == contact["id"])
+        ).scalar_one()
+        == 0
+    )
     for deal in deals:
         assert client.get(f"/api/deals/{deal['id']}").json()["main_contact_id"] is None
-    assert [e["id"] for e in client.get(f"/api/deals/{deals[0]['id']}/timeline").json()] == [deal_entry["id"]]
+    assert [e["id"] for e in client.get(f"/api/deals/{deals[0]['id']}/timeline").json()] == [
+        deal_entry["id"]
+    ]
 
 
 def test_deleting_deal_deletes_its_activities(client, make, conn):
@@ -46,7 +53,10 @@ def test_deleting_deal_deletes_its_activities(client, make, conn):
     assert impact == {"activities": 9}
 
     client.delete(f"/api/deals/{deal['id']}")
-    assert conn.execute(select(func.count()).where(activities.c.deal_id == deal["id"])).scalar_one() == 0
+    assert (
+        conn.execute(select(func.count()).where(activities.c.deal_id == deal["id"])).scalar_one()
+        == 0
+    )
     assert client.get(f"/api/deals/{deal['id']}").status_code == 404
 
 
@@ -54,6 +64,12 @@ def test_counts_of_zero(client, make):
     org = make.org()
     contact = make.contact()
     deal = make.deal()
-    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {"contacts": 0, "deals": 0}
-    assert client.get(f"/api/contacts/{contact['id']}/delete-impact").json() == {"activities": 0, "deals": 0}
+    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {
+        "contacts": 0,
+        "deals": 0,
+    }
+    assert client.get(f"/api/contacts/{contact['id']}/delete-impact").json() == {
+        "activities": 0,
+        "deals": 0,
+    }
     assert client.get(f"/api/deals/{deal['id']}/delete-impact").json() == {"activities": 0}

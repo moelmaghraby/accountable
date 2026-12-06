@@ -2,7 +2,15 @@ import { Button } from "./Button";
 import { Panel } from "./Panel";
 
 /** What a page shows while its data loads, or if it couldn't load. */
-export function LoadState({ error, what, onRetry }: { error?: unknown; what: string; onRetry?: () => void }) {
+export function LoadState({
+  error,
+  what,
+  onRetry,
+}: {
+  error?: unknown;
+  what: string;
+  onRetry?: () => void;
+}) {
   return (
     <Panel>
       {error ? (

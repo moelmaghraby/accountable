@@ -27,9 +27,13 @@ test('"View as table" shows the same 12 months and figures, and switches back', 
 
 test("the total and the empty message", async () => {
   const { unmount } = renderWithProviders(<DealsWonChart months={months} />);
-  expect(screen.getByText(/deals won since January/)).toHaveTextContent("12 deals won since January");
+  expect(screen.getByText(/deals won since January/)).toHaveTextContent(
+    "12 deals won since January",
+  );
   unmount();
-  renderWithProviders(<DealsWonChart months={months.map((m) => ({ ...m, revenue_cents: 0, deals_won: 0 }))} />);
+  renderWithProviders(
+    <DealsWonChart months={months.map((m) => ({ ...m, revenue_cents: 0, deals_won: 0 }))} />,
+  );
   expect(screen.getByText("No deals won in the last 12 months.")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "View as table" }));
   expect(screen.getByText("No deals won in the last 12 months.")).toBeInTheDocument();

@@ -26,7 +26,14 @@ interface TimelineProps {
 }
 
 /** Timeline entries, newest first (ACT-2, ACT-3). */
-export function Timeline({ entries, showDealLinks, onLog, onEdit, onDelete, onToggleDone }: TimelineProps) {
+export function Timeline({
+  entries,
+  showDealLinks,
+  onLog,
+  onEdit,
+  onDelete,
+  onToggleDone,
+}: TimelineProps) {
   if (entries.length === 0) {
     return (
       <EmptyState
@@ -89,12 +96,20 @@ function TimelineEntry({
             <span className="muted">
               Follow up <span className="mono">{formatShortDate(entry.follow_up_date)}</span>
             </span>
-            <DoneCheckbox id={doneId} checked={entry.follow_up_done} onChange={(done) => onToggleDone(entry, done)} />
+            <DoneCheckbox
+              id={doneId}
+              checked={entry.follow_up_done}
+              onChange={(done) => onToggleDone(entry, done)}
+            />
           </div>
         )}
       </div>
       <div className={styles.side}>
-        <time dateTime={entry.occurred_at} className={styles.time} title={formatDateTime(entry.occurred_at)}>
+        <time
+          dateTime={entry.occurred_at}
+          className={styles.time}
+          title={formatDateTime(entry.occurred_at)}
+        >
           <span>{timeAgo(entry.occurred_at)}</span>
           <span className={styles.exact}>{formatDateTime(entry.occurred_at)}</span>
         </time>
@@ -159,7 +174,12 @@ export function TimelinePanel({
           onLog={() => setEditing("new")}
           onEdit={setEditing}
           onDelete={(activity) =>
-            setDeleting({ kind: "activity", id: activity.id, activityKind: activity.kind, occurredAt: activity.occurred_at })
+            setDeleting({
+              kind: "activity",
+              id: activity.id,
+              activityKind: activity.kind,
+              occurredAt: activity.occurred_at,
+            })
           }
           onToggleDone={toggleDone}
         />

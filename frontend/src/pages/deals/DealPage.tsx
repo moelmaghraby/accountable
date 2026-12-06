@@ -10,7 +10,13 @@ import { ConfirmDeleteDialog, type DeleteTarget } from "../../components/Confirm
 import { LoadState } from "../../components/LoadState";
 import { usePageTitle } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
-import { DetailList, DetailsActions, DetailsHeader, Figures, RecordLayout } from "../../components/RecordLayout";
+import {
+  DetailList,
+  DetailsActions,
+  DetailsHeader,
+  Figures,
+  RecordLayout,
+} from "../../components/RecordLayout";
 import { TimelinePanel } from "../../components/Timeline";
 import { formatShortDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
@@ -61,11 +67,15 @@ export function DealPage() {
               },
               {
                 label: "Organization",
-                value: d.organization_id && <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>,
+                value: d.organization_id && (
+                  <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
+                ),
               },
               {
                 label: "Main contact",
-                value: d.main_contact_id && <Link to={`/contacts/${d.main_contact_id}`}>{d.main_contact_name}</Link>,
+                value: d.main_contact_id && (
+                  <Link to={`/contacts/${d.main_contact_id}`}>{d.main_contact_name}</Link>
+                ),
               },
             ]}
           />
@@ -73,14 +83,23 @@ export function DealPage() {
             <Button variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
               Edit
             </Button>
-            <Button variant="secondary" icon={Trash2} onClick={() => setDeleting({ kind: "deal", id: d.id, name: d.name })}>
+            <Button
+              variant="secondary"
+              icon={Trash2}
+              onClick={() => setDeleting({ kind: "deal", id: d.id, name: d.name })}
+            >
               Delete
             </Button>
           </DetailsActions>
         </Panel>
       }
     >
-      <TimelinePanel entries={timeline.data} error={timeline.error} onRetry={() => timeline.refetch()} parent={{ deal_id: d.id }} />
+      <TimelinePanel
+        entries={timeline.data}
+        error={timeline.error}
+        onRetry={() => timeline.refetch()}
+        parent={{ deal_id: d.id }}
+      />
       <DealForm open={editing} onOpenChange={setEditing} deal={d} />
       <ConfirmDeleteDialog
         target={deleting}

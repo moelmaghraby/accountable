@@ -28,7 +28,8 @@ export function tooLong(limit: number): string {
 // The same patterns as the backend: something@something.something with no spaces; and an
 // optional http(s)://, dotted labels, a top-level part of two letters or more, optional path.
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
-export const WEBSITE_PATTERN = /^(https?:\/\/)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(\/\S*)?$/i;
+export const WEBSITE_PATTERN =
+  /^(https?:\/\/)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(\/\S*)?$/i;
 
 function requiredText(limit: number, message: string = MESSAGES.name) {
   return z.string().trim().min(1, message).max(limit, tooLong(limit));
@@ -69,7 +70,10 @@ export const dealSchema = z
     value: z.string().refine((value) => parseDollars(value) !== null, MESSAGES.value),
     probability: z
       .string()
-      .refine((value) => /^\d{1,3}$/.test(value.trim()) && Number(value) <= 100, MESSAGES.probability),
+      .refine(
+        (value) => /^\d{1,3}$/.test(value.trim()) && Number(value) <= 100,
+        MESSAGES.probability,
+      ),
     close_date: z.string(),
   })
   .superRefine((deal, ctx) => {

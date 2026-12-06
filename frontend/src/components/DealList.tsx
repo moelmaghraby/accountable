@@ -32,5 +32,3 @@ export function DealList({ deals }: { deals: DealSummary[] }) {
     </LinkedList>
   );
 }
-
-

@@ -26,8 +26,16 @@ export function DealsWonChart({ months }: { months: Month[] }) {
         <ChartTable months={months} caption="Deals won and revenue won by month" />
       ) : (
         <div className={styles.chartArea}>
-          <ResponsiveContainer width="100%" height={200} initialDimension={{ width: 400, height: 200 }}>
-            <BarChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} title="Deals won by month">
+          <ResponsiveContainer
+            width="100%"
+            height={200}
+            initialDimension={{ width: 400, height: 200 }}
+          >
+            <BarChart
+              data={points}
+              margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
+              title="Deals won by month"
+            >
               <CartesianGrid vertical={false} stroke={tokens.line} />
               <XAxis
                 dataKey="label"
@@ -54,10 +62,24 @@ export function DealsWonChart({ months }: { months: Month[] }) {
                 width={28}
                 allowDecimals={false}
                 domain={empty ? [0, 4] : [0, "auto"]}
-                tick={{ fill: tokens["ink-muted"], fontSize: 12, fontFamily: "JetBrains Mono, monospace" }}
+                tick={{
+                  fill: tokens["ink-muted"],
+                  fontSize: 12,
+                  fontFamily: "JetBrains Mono, monospace",
+                }}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: tokens.page }} isAnimationActive={false} />
-              <Bar dataKey="deals_won" name="Deals won" fill={tokens["sea-green-mark"]} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ fill: tokens.page }}
+                isAnimationActive={false}
+              />
+              <Bar
+                dataKey="deals_won"
+                name="Deals won"
+                fill={tokens["sea-green-mark"]}
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={false}
+              />
             </BarChart>
           </ResponsiveContainer>
           {empty && <p className={`${styles.chartEmpty} ${styles.chartEmptyLight}`}>{NO_WINS}</p>}

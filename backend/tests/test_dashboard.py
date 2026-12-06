@@ -3,7 +3,6 @@
 from datetime import date
 
 import pytest
-
 from conftest import TODAY  # Wednesday 2 December 2026
 
 
@@ -70,11 +69,19 @@ def test_twelve_months(client, data):
 
 def test_funnel(client, data):
     funnel = dashboard(client)["funnel"]
-    assert [row["stage"] for row in funnel] == ["new", "qualified", "proposal", "negotiation", "won"]
+    assert [row["stage"] for row in funnel] == [
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+    ]
     values = [row["value_cents"] for row in funnel]
     # Open deals at the stage or later plus deals won in the window ($29,000); lost left out.
     assert values == [134_000_00, 124_000_00, 104_000_00, 74_000_00, 29_000_00]
-    assert [row["share"] for row in funnel] == pytest.approx([1, 124 / 134, 104 / 134, 74 / 134, 29 / 134])
+    assert [row["share"] for row in funnel] == pytest.approx(
+        [1, 124 / 134, 104 / 134, 74 / 134, 29 / 134]
+    )
 
 
 def test_pipeline_by_stage(client, data):
@@ -90,7 +97,10 @@ def test_pipeline_by_stage(client, data):
 
 def test_recent_activity_is_ten_newest_including_system_entries(client, make, data):
     deal = data["deals"]["a"]
-    made = [make.activity(deal_id=deal["id"], occurred_at=f"2026-11-{day:02d}T10:00")["id"] for day in range(1, 13)]
+    made = [
+        make.activity(deal_id=deal["id"], occurred_at=f"2026-11-{day:02d}T10:00")["id"]
+        for day in range(1, 13)
+    ]
     make.patch("contacts", data["contact"]["id"], status="customer")  # system entry, now
     recent = dashboard(client)["recent_activity"]
     assert len(recent) == 10
@@ -104,7 +114,9 @@ def test_follow_ups(client, make, data):
     contact = data["contact"]
 
     def follow_up(day, done=False):
-        return make.activity(contact_id=contact["id"], follow_up_date=day, follow_up_done=done)["id"]
+        return make.activity(contact_id=contact["id"], follow_up_date=day, follow_up_done=done)[
+            "id"
+        ]
 
     overdue_late_nov = follow_up("2026-11-30")
     overdue_mid_nov = follow_up("2026-11-25")

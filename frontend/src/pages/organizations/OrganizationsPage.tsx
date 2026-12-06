@@ -19,7 +19,7 @@ export function websiteHref(website: string): string {
   return /^https?:\/\//i.test(website) ? website : `https://${website}`;
 }
 
-const columns: ColumnDef<OrganizationListItem, any>[] = [
+const columns: ColumnDef<OrganizationListItem, unknown>[] = [
   {
     id: "name",
     accessorKey: "name",
@@ -27,7 +27,13 @@ const columns: ColumnDef<OrganizationListItem, any>[] = [
     sortingFn: textSort,
     cell: ({ row }) => <Link to={`/organizations/${row.original.id}`}>{row.original.name}</Link>,
   },
-  { id: "industry", accessorFn: (o) => o.industry ?? undefined, header: "Industry", sortingFn: textSort, cell: ({ row }) => row.original.industry },
+  {
+    id: "industry",
+    accessorFn: (o) => o.industry ?? undefined,
+    header: "Industry",
+    sortingFn: textSort,
+    cell: ({ row }) => row.original.industry,
+  },
   {
     id: "website",
     accessorFn: (o) => o.website ?? undefined,
@@ -41,7 +47,12 @@ const columns: ColumnDef<OrganizationListItem, any>[] = [
       ),
   },
   { id: "contacts", accessorKey: "contact_count", header: "Contacts", meta: { numeric: true } },
-  { id: "open_deals", accessorKey: "open_deal_count", header: "Open deals", meta: { numeric: true } },
+  {
+    id: "open_deals",
+    accessorKey: "open_deal_count",
+    header: "Open deals",
+    meta: { numeric: true },
+  },
   {
     id: "open_value",
     accessorKey: "open_value_cents",
@@ -60,7 +71,10 @@ export function OrganizationsPage() {
   const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
   const remove = useDelete("organizations");
   const rowName = useCallback((o: OrganizationListItem) => o.name, []);
-  const onDelete = useCallback((o: OrganizationListItem) => setDeleting({ kind: "organization", id: o.id, name: o.name }), []);
+  const onDelete = useCallback(
+    (o: OrganizationListItem) => setDeleting({ kind: "organization", id: o.id, name: o.name }),
+    [],
+  );
 
   return (
     <>
@@ -74,7 +88,11 @@ export function OrganizationsPage() {
         }
       />
       {organizations.data === undefined ? (
-        <LoadState what="organizations" error={organizations.error} onRetry={() => organizations.refetch()} />
+        <LoadState
+          what="organizations"
+          error={organizations.error}
+          onRetry={() => organizations.refetch()}
+        />
       ) : (
         <Panel>
           <DataTable

@@ -14,7 +14,10 @@ export function Panel({ title, actions, children, className, headingLevel = 2 }:
   const id = useId();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <section className={[styles.panel, className].filter(Boolean).join(" ")} aria-labelledby={title ? id : undefined}>
+    <section
+      className={[styles.panel, className].filter(Boolean).join(" ")}
+      aria-labelledby={title ? id : undefined}
+    >
       {(title || actions) && (
         <header className={styles.header}>
           {title && (
@@ -31,9 +34,20 @@ export function Panel({ title, actions, children, className, headingLevel = 2 }:
 }
 
 /** The dark panel that leads the dashboard and the pipeline. */
-export function MidnightPanel({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+export function MidnightPanel({
+  children,
+  className,
+  label,
+}: {
+  children: ReactNode;
+  className?: string;
+  label?: string;
+}) {
   return (
-    <section className={[styles.midnight, "midnight", className].filter(Boolean).join(" ")} aria-label={label}>
+    <section
+      className={[styles.midnight, "midnight", className].filter(Boolean).join(" ")}
+      aria-label={label}
+    >
       {children}
     </section>
   );

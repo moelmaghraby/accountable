@@ -20,7 +20,7 @@ import { STAGE_INFO, STAGES, type Stage } from "../../lib/stages";
 import { DealForm } from "./DealForm";
 import styles from "./DealsPage.module.css";
 
-const columns: ColumnDef<Deal, any>[] = [
+const columns: ColumnDef<Deal, unknown>[] = [
   {
     id: "name",
     accessorKey: "name",
@@ -35,7 +35,9 @@ const columns: ColumnDef<Deal, any>[] = [
     sortingFn: textSort,
     cell: ({ row }) =>
       row.original.organization_id && (
-        <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link>
+        <Link to={`/organizations/${row.original.organization_id}`}>
+          {row.original.organization_name}
+        </Link>
       ),
   },
   {
@@ -45,7 +47,9 @@ const columns: ColumnDef<Deal, any>[] = [
     sortingFn: textSort,
     cell: ({ row }) =>
       row.original.main_contact_id && (
-        <Link to={`/contacts/${row.original.main_contact_id}`}>{row.original.main_contact_name}</Link>
+        <Link to={`/contacts/${row.original.main_contact_id}`}>
+          {row.original.main_contact_name}
+        </Link>
       ),
   },
   {
@@ -84,7 +88,8 @@ const columns: ColumnDef<Deal, any>[] = [
   },
 ];
 
-const searchText = (d: Deal) => `${d.name} ${d.organization_name ?? ""} ${d.main_contact_name ?? ""}`;
+const searchText = (d: Deal) =>
+  `${d.name} ${d.organization_name ?? ""} ${d.main_contact_name ?? ""}`;
 
 export function DealsPage() {
   usePageTitle("Deals");
@@ -98,7 +103,10 @@ export function DealsPage() {
   const remove = useDelete("deals");
   const filter = useCallback((d: Deal) => !stage || d.stage === stage, [stage]);
   const rowName = useCallback((d: Deal) => d.name, []);
-  const onDelete = useCallback((d: Deal) => setDeleting({ kind: "deal", id: d.id, name: d.name }), []);
+  const onDelete = useCallback(
+    (d: Deal) => setDeleting({ kind: "deal", id: d.id, name: d.name }),
+    [],
+  );
 
   function clearStage() {
     updateParams({ stage: null }, { resetPage: true });
@@ -153,7 +161,11 @@ export function DealsPage() {
           />
         </Panel>
       )}
-      <DealForm open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} deal={editing === "new" ? null : editing} />
+      <DealForm
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        deal={editing === "new" ? null : editing}
+      />
       <ConfirmDeleteDialog
         target={deleting}
         onClose={() => setDeleting(null)}

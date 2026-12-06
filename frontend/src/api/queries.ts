@@ -44,7 +44,8 @@ export function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         // A missing record or a bad request won't fix itself; try other failures once more.
-        retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 1,
+        retry: (count, error) =>
+          !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 1,
         refetchOnWindowFocus: false,
         staleTime: 0,
       },
@@ -57,23 +58,29 @@ function get<T>(key: QueryKey, path: string, enabled = true) {
   return { queryKey: key, queryFn: () => api.get<T>(path), enabled };
 }
 
-export const useOrganizations = () => useQuery(get<OrganizationListItem[]>(keys.organizations, "/organizations"));
+export const useOrganizations = () =>
+  useQuery(get<OrganizationListItem[]>(keys.organizations, "/organizations"));
 export const useOrganization = (id: number) =>
-  useQuery(get<OrganizationDetail>(keys.organization(id), `/organizations/${id}`, Number.isFinite(id)));
+  useQuery(
+    get<OrganizationDetail>(keys.organization(id), `/organizations/${id}`, Number.isFinite(id)),
+  );
 export const useContacts = () => useQuery(get<Contact[]>(keys.contacts, "/contacts"));
 export const useContact = (id: number) =>
   useQuery(get<ContactDetail>(keys.contact(id), `/contacts/${id}`, Number.isFinite(id)));
 export const useContactTimeline = (id: number) =>
-  useQuery(get<Activity[]>(keys.contactTimeline(id), `/contacts/${id}/timeline`, Number.isFinite(id)));
+  useQuery(
+    get<Activity[]>(keys.contactTimeline(id), `/contacts/${id}/timeline`, Number.isFinite(id)),
+  );
 export const useDeals = () => useQuery(get<Deal[]>(keys.deals, "/deals"));
-export const useDeal = (id: number) => useQuery(get<Deal>(keys.deal(id), `/deals/${id}`, Number.isFinite(id)));
+export const useDeal = (id: number) =>
+  useQuery(get<Deal>(keys.deal(id), `/deals/${id}`, Number.isFinite(id)));
 export const useDealTimeline = (id: number) =>
   useQuery(get<Activity[]>(keys.dealTimeline(id), `/deals/${id}/timeline`, Number.isFinite(id)));
 export const usePipeline = () => useQuery(get<Pipeline>(keys.pipeline, "/pipeline"));
 // DASH-7: every figure comes from the database each time the dashboard opens.
 export const useDashboard = () =>
   useQuery({ ...get<Dashboard>(keys.dashboard, "/dashboard"), refetchOnMount: "always" });
-export const useDeleteImpact = <T,>(path: string | null) =>
+export const useDeleteImpact = <T>(path: string | null) =>
   useQuery({
     queryKey: keys.impact(path ?? ""),
     queryFn: () => api.get<T>(path!),
@@ -83,7 +90,9 @@ export const useDeleteImpact = <T,>(path: string | null) =>
   });
 
 /** A save that refreshes every query when it succeeds. */
-export function useSave<TVariables, TResult = unknown>(mutationFn: (variables: TVariables) => Promise<TResult>) {
+export function useSave<TVariables, TResult = unknown>(
+  mutationFn: (variables: TVariables) => Promise<TResult>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
@@ -108,7 +117,10 @@ export function useDelete(area: RecordArea) {
       const own = (key: readonly unknown[]) =>
         (key[0] === area && key[1] === id) ||
         (key[0] === "impact" && typeof key[1] === "string" && key[1].startsWith(`/${area}/${id}/`));
-      void queryClient.invalidateQueries({ predicate: (query) => own(query.queryKey), refetchType: "none" });
+      void queryClient.invalidateQueries({
+        predicate: (query) => own(query.queryKey),
+        refetchType: "none",
+      });
       void queryClient.invalidateQueries({ predicate: (query) => !own(query.queryKey) });
     },
   });
@@ -134,7 +146,8 @@ export function useMoveDeal(onFailed: (variables: MoveVariables) => void) {
     onMutate: async ({ dealId, stage, position }) => {
       await queryClient.cancelQueries({ queryKey: keys.pipeline });
       const previous = queryClient.getQueryData<Pipeline>(keys.pipeline);
-      if (previous) queryClient.setQueryData(keys.pipeline, applyMove(previous, dealId, stage, position));
+      if (previous)
+        queryClient.setQueryData(keys.pipeline, applyMove(previous, dealId, stage, position));
       return { previous };
     },
     onError: (_error, variables, context) => {

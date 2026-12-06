@@ -52,8 +52,16 @@ export function RevenueChart({ months }: { months: Month[] }) {
         </div>
       ) : (
         <div className={styles.chartArea}>
-          <ResponsiveContainer width="100%" height={260} initialDimension={{ width: 1200, height: 260 }}>
-            <ComposedChart data={points} margin={{ top: 28, right: 16, bottom: 0, left: 0 }} title="Revenue won by month">
+          <ResponsiveContainer
+            width="100%"
+            height={260}
+            initialDimension={{ width: 1200, height: 260 }}
+          >
+            <ComposedChart
+              data={points}
+              margin={{ top: 28, right: 16, bottom: 0, left: 0 }}
+              title="Revenue won by month"
+            >
               <defs>
                 <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={tokens["sea-green"]} stopOpacity={0.3} />
@@ -85,13 +93,31 @@ export function RevenueChart({ months }: { months: Month[] }) {
                 width={56}
                 domain={empty ? [0, 10_000_000] : [0, "auto"]}
                 tickFormatter={formatMoneyAxis}
-                tick={{ fill: tokens["sea-mist"], fontSize: 12, fontFamily: "JetBrains Mono, monospace" }}
+                tick={{
+                  fill: tokens["sea-mist"],
+                  fontSize: 12,
+                  fontFamily: "JetBrains Mono, monospace",
+                }}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ stroke: tokens["mist-14"], strokeWidth: 2 }} isAnimationActive={false} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ stroke: tokens["mist-14"], strokeWidth: 2 }}
+                isAnimationActive={false}
+              />
               {current && (
-                <ReferenceLine x={current.label} stroke={tokens["sea-green"]} strokeDasharray="2 4" strokeOpacity={0.7} />
+                <ReferenceLine
+                  x={current.label}
+                  stroke={tokens["sea-green"]}
+                  strokeDasharray="2 4"
+                  strokeOpacity={0.7}
+                />
               )}
-              <Area dataKey="revenue_cents" stroke="none" fill="url(#revenue-fill)" isAnimationActive={false} />
+              <Area
+                dataKey="revenue_cents"
+                stroke="none"
+                fill="url(#revenue-fill)"
+                isAnimationActive={false}
+              />
               <Line
                 dataKey="revenue_cents"
                 name="Revenue won"
@@ -100,12 +126,23 @@ export function RevenueChart({ months }: { months: Month[] }) {
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 isAnimationActive={false}
-                dot={(props: { cx?: number; cy?: number; index?: number; payload?: ChartPoint }) => (
+                dot={(props: {
+                  cx?: number;
+                  cy?: number;
+                  index?: number;
+                  payload?: ChartPoint;
+                }) => (
                   <RevenueDot
                     key={`dot-${props.index}`}
                     {...props}
                     highest={props.index === highest}
-                    edge={props.index === 0 ? "start" : props.index === points.length - 1 ? "end" : "middle"}
+                    edge={
+                      props.index === 0
+                        ? "start"
+                        : props.index === points.length - 1
+                          ? "end"
+                          : "middle"
+                    }
                     tokens={tokens}
                   />
                 )}
@@ -143,7 +180,14 @@ function RevenueDot({
       {payload.current ? (
         <circle cx={cx} cy={cy} r={6} fill={tokens["sea-green"]} stroke="#ffffff" strokeWidth={2} />
       ) : (
-        <circle cx={cx} cy={cy} r={5} fill={tokens.midnight} stroke={tokens["sea-green"]} strokeWidth={2.5} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={5}
+          fill={tokens.midnight}
+          stroke={tokens["sea-green"]}
+          strokeWidth={2.5}
+        />
       )}
       {highest && (
         <text

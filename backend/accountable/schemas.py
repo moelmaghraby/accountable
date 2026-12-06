@@ -5,6 +5,7 @@ frontend/src/lib/validation.ts use the same words.
 """
 
 import re
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import Annotated, Any
 
@@ -75,7 +76,7 @@ class ValidationFailed(Exception):
         self.errors = errors
 
 
-def validation_errors(errors: list[dict[str, Any]]) -> dict[str, str]:
+def validation_errors(errors: Sequence[Mapping[str, Any]]) -> dict[str, str]:
     """Turn Pydantic's errors into {field: message}, one message per field."""
     result: dict[str, str] = {}
     for error in errors:
@@ -94,7 +95,8 @@ def validation_errors(errors: list[dict[str, Any]]) -> dict[str, str]:
 
 
 def _fail(message: str) -> PydanticCustomError:
-    return PydanticCustomError("accountable", message)
+    # Pydantic wants a literal template, so the message travels in the context.
+    return PydanticCustomError("accountable", "{message}", {"message": message})
 
 
 def required_text(limit: int, message: str = ENTER_NAME):
@@ -127,7 +129,9 @@ def optional_text(limit: int, pattern: re.Pattern | None = None, message: str = 
     return BeforeValidator(check)
 
 
-def whole_number(message: str, minimum: int | None = None, maximum: int | None = None, allow_none: bool = False):
+def whole_number(
+    message: str, minimum: int | None = None, maximum: int | None = None, allow_none: bool = False
+):
     def check(value: Any) -> int | None:
         if value is None:
             if allow_none:
@@ -207,7 +211,9 @@ Kind = Annotated[str, choice(USER_KINDS, CHOOSE_KIND)]
 KindUpdate = Annotated[str | None, choice(USER_KINDS, CHOOSE_KIND)]
 Description = Annotated[str, required_text(5000, ENTER_DESCRIPTION)]
 DescriptionUpdate = Annotated[str | None, required_text(5000, ENTER_DESCRIPTION)]
-OccurredAt = Annotated[datetime | None, BeforeValidator(_required_datetime), AfterValidator(_to_local_naive)]
+OccurredAt = Annotated[
+    datetime | None, BeforeValidator(_required_datetime), AfterValidator(_to_local_naive)
+]
 Website = Annotated[str | None, optional_text(300, WEBSITE_PATTERN, ENTER_WEBSITE)]
 Industry = Annotated[str | None, optional_text(100)]
 Notes = Annotated[str | None, optional_text(5000)]
@@ -280,7 +286,9 @@ class MoveRequest(BaseModel):
 
 class ActivityCreate(BaseModel):
     kind: Kind
-    contact_id: Annotated[int | None, whole_number(CHOOSE_CONTACT, minimum=1, allow_none=True)] = None
+    contact_id: Annotated[int | None, whole_number(CHOOSE_CONTACT, minimum=1, allow_none=True)] = (
+        None
+    )
     deal_id: Annotated[int | None, whole_number(CHOOSE_DEAL, minimum=1, allow_none=True)] = None
     description: Description
     occurred_at: OccurredAt = None

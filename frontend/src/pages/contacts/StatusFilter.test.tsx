@@ -22,7 +22,9 @@ test("counts for All, Leads, Qualified and Customers", async () => {
   mockFetch({ "GET /contacts": () => contacts });
   renderWithProviders(<ContactsPage />);
   const filter = await screen.findByRole("radiogroup", { name: "Show contacts" });
-  const options = within(filter).getAllByRole("radio").map((r) => r.textContent);
+  const options = within(filter)
+    .getAllByRole("radio")
+    .map((r) => r.textContent);
   expect(options).toEqual(["All4", "Leads2", "Qualified1", "Customers1"]);
 });
 

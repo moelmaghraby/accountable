@@ -74,11 +74,18 @@ function ColumnView({ stage, totals, cards, onAdd }: ColumnProps) {
   }, [hasMore, limit]);
 
   return (
-    <section ref={setNodeRef} className={isOver ? `${styles.column} ${styles.columnOver}` : styles.column} aria-labelledby={headingId}>
+    <section
+      ref={setNodeRef}
+      className={isOver ? `${styles.column} ${styles.columnOver}` : styles.column}
+      aria-labelledby={headingId}
+    >
       <header className={styles.pill} style={{ background: info.fill, color: info.onFill }}>
         <h2 id={headingId} className={styles.pillName}>
           {info.label}
-          <span className={`${styles.pillCount} mono`} aria-label={`${totals.count} ${totals.count === 1 ? "deal" : "deals"}`}>
+          <span
+            className={`${styles.pillCount} mono`}
+            aria-label={`${totals.count} ${totals.count === 1 ? "deal" : "deals"}`}
+          >
             {totals.count}
           </span>
         </h2>

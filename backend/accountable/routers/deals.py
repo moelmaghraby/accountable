@@ -3,11 +3,11 @@
 from datetime import date
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, and_, case, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, and_, case, delete, func, or_, select, update
 
 from accountable import clock, rules
 from accountable.db import activities, contacts, deals, organizations
-from accountable.routers import Conn, check_links, not_found
+from accountable.routers import Conn, check_links, insert_row, not_found
 from accountable.routers.activities import timeline_query
 from accountable.rules import CLOSED_STAGES, OPEN_STAGES, STAGES
 from accountable.schemas import (
@@ -70,7 +70,9 @@ def deal_summaries(conn: Connection, condition) -> list[dict]:
             deals.c.id,
         )
     ).mappings()
-    return [{**row, "is_late": rules.is_late(row["stage"], row["close_date"], today)} for row in rows]
+    return [
+        {**row, "is_late": rules.is_late(row["stage"], row["close_date"], today)} for row in rows
+    ]
 
 
 def get_deal(conn: Connection, deal_id: int) -> dict:
@@ -83,7 +85,9 @@ def get_deal(conn: Connection, deal_id: int) -> dict:
 @router.get("/deals", response_model=list[Deal])
 def list_deals(conn: Conn):
     today = clock.today()
-    return [deal_out(row, today) for row in conn.execute(deal_query().order_by(deals.c.id)).mappings()]
+    return [
+        deal_out(row, today) for row in conn.execute(deal_query().order_by(deals.c.id)).mappings()
+    ]
 
 
 @router.post("/deals", response_model=Deal, status_code=201)
@@ -98,9 +102,7 @@ def create_deal(payload: DealCreate, conn: Conn):
         fields["close_date"] = fields["close_date"] or clock.today()
         fields["closed_at"] = fields["close_date"]
     now = clock.now()
-    new_id = conn.execute(
-        insert(deals).values(**fields, board_position=0, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = insert_row(conn, deals, **fields, board_position=0, created_at=now, updated_at=now)
     rules.insert_at_top(conn, new_id, stage)  # RULE-14
     if stage == "won":
         rules.make_customer_if_won(conn, new_id)  # RULE-6
@@ -128,7 +130,9 @@ def update_deal(deal_id: int, payload: DealUpdate, conn: Conn):
         # Editing the close date of a closed deal moves closed_at with it (RULE-3).
         if not stage_changed and new_stage in CLOSED_STAGES and "close_date" in fields:
             values["closed_at"] = fields["close_date"]
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**values, updated_at=clock.now()))
+        conn.execute(
+            update(deals).where(deals.c.id == deal_id).values(**values, updated_at=clock.now())
+        )
 
     if stage_changed:
         rules.change_stage(conn, deal_id, new_stage, given=fields)  # RULE-2 to RULE-6
@@ -137,7 +141,11 @@ def update_deal(deal_id: int, payload: DealUpdate, conn: Conn):
 
 
 def _impact(conn: Connection, deal_id: int) -> dict:
-    return {"activities": conn.execute(select(func.count()).where(activities.c.deal_id == deal_id)).scalar_one()}
+    return {
+        "activities": conn.execute(
+            select(func.count()).where(activities.c.deal_id == deal_id)
+        ).scalar_one()
+    }
 
 
 @router.get("/deals/{deal_id}/delete-impact", response_model=DealImpact)
@@ -178,14 +186,18 @@ def build_pipeline(conn: Connection) -> dict:
         return {
             "count": len(cards),
             "value_cents": sum(card["value_cents"] for card in cards),
-            "expected_cents": rules.expected_cents((c["value_cents"], c["probability"]) for c in cards),
+            "expected_cents": rules.expected_cents(
+                (c["value_cents"], c["probability"]) for c in cards
+            ),
         }
 
     open_cards = [card for stage in OPEN_STAGES for card in columns[stage]]
     return {
         "today": today,
         "totals": totals(open_cards),
-        "columns": [{"stage": stage, **totals(cards), "cards": cards} for stage, cards in columns.items()],
+        "columns": [
+            {"stage": stage, **totals(cards), "cards": cards} for stage, cards in columns.items()
+        ],
     }
 
 
@@ -202,5 +214,8 @@ def move_deal(deal_id: int, payload: MoveRequest, conn: Conn):
     return {
         "deal": get_deal(conn, deal_id),
         "totals": board["totals"],
-        "columns": [{key: column[key] for key in ("stage", "count", "value_cents", "expected_cents")} for column in board["columns"]],
+        "columns": [
+            {key: column[key] for key in ("stage", "count", "value_cents", "expected_cents")}
+            for column in board["columns"]
+        ],
     }

@@ -12,7 +12,14 @@ import { EmptyState } from "../../components/EmptyState";
 import { LoadState } from "../../components/LoadState";
 import { usePageTitle } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
-import { DetailList, DetailsActions, DetailsHeader, Figures, LinkedList, RecordLayout } from "../../components/RecordLayout";
+import {
+  DetailList,
+  DetailsActions,
+  DetailsHeader,
+  Figures,
+  LinkedList,
+  RecordLayout,
+} from "../../components/RecordLayout";
 import { formatMoney } from "../../lib/money";
 import { ContactForm } from "../contacts/ContactForm";
 import { DealForm } from "../deals/DealForm";
@@ -33,7 +40,13 @@ export function OrganizationPage() {
 
   if (!Number.isInteger(id) || isNotFound(organization.error)) return <NotFoundPage />;
   if (organization.data === undefined) {
-    return <LoadState what="this organization" error={organization.error} onRetry={() => organization.refetch()} />;
+    return (
+      <LoadState
+        what="this organization"
+        error={organization.error}
+        onRetry={() => organization.refetch()}
+      />
+    );
   }
   const org = organization.data;
 
@@ -86,7 +99,10 @@ export function OrganizationPage() {
         }
       >
         {org.contacts.length === 0 ? (
-          <EmptyState compact message={`No contacts at ${org.name} yet. Add the people you talk to there.`} />
+          <EmptyState
+            compact
+            message={`No contacts at ${org.name} yet. Add the people you talk to there.`}
+          />
         ) : (
           <LinkedList>
             {org.contacts.map((contact) => (
@@ -110,19 +126,30 @@ export function OrganizationPage() {
         }
       >
         {org.deals.length === 0 ? (
-          <EmptyState compact message={`No deals with ${org.name} yet. Add a deal to start tracking it.`} />
+          <EmptyState
+            compact
+            message={`No deals with ${org.name} yet. Add a deal to start tracking it.`}
+          />
         ) : (
           <DealList deals={org.deals} />
         )}
       </Panel>
 
-      <OrganizationForm open={dialog === "edit"} onOpenChange={(open) => !open && setDialog(null)} organization={org} />
+      <OrganizationForm
+        open={dialog === "edit"}
+        onOpenChange={(open) => !open && setDialog(null)}
+        organization={org}
+      />
       <ContactForm
         open={dialog === "contact"}
         onOpenChange={(open) => !open && setDialog(null)}
         initial={{ organization_id: org.id }}
       />
-      <DealForm open={dialog === "deal"} onOpenChange={(open) => !open && setDialog(null)} initial={{ organization_id: org.id }} />
+      <DealForm
+        open={dialog === "deal"}
+        onOpenChange={(open) => !open && setDialog(null)}
+        initial={{ organization_id: org.id }}
+      />
       <ConfirmDeleteDialog
         target={deleting}
         onClose={() => setDeleting(null)}

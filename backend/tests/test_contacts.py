@@ -3,7 +3,9 @@
 
 def test_create_defaults_to_lead_and_trims(client, make):
     org = make.org(name="Brightwater")
-    contact = make.contact(name=" Maria Lopez ", email="maria@brightwater.com", phone="", organization_id=org["id"])
+    contact = make.contact(
+        name=" Maria Lopez ", email="maria@brightwater.com", phone="", organization_id=org["id"]
+    )
     assert contact["name"] == "Maria Lopez"
     assert contact["status"] == "lead"
     assert contact["phone"] is None
@@ -59,4 +61,6 @@ def test_delete_and_unknown_id(client, make):
 def test_link_to_missing_organization_is_refused(client):
     response = client.post("/api/contacts", json={"name": "A", "organization_id": 999})
     assert response.status_code == 422
-    assert response.json() == {"errors": {"organization_id": "Choose an organization from the list"}}
+    assert response.json() == {
+        "errors": {"organization_id": "Choose an organization from the list"}
+    }

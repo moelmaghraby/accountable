@@ -17,7 +17,10 @@ function LocationProbe() {
 export function renderWithProviders(ui: ReactElement, { route = "/", path = "*" } = {}) {
   window.history.replaceState(null, "", route);
   const queryClient = makeQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } });
+  queryClient.setDefaultOptions({
+    queries: { retry: false, gcTime: Infinity },
+    mutations: { retry: false },
+  });
   const result = render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -44,12 +47,18 @@ export function mockFetch(handlers: Record<string, (body: unknown) => unknown>) 
     if (!handler) throw new Error(`Unexpected request: ${method} ${path}`);
     const result = handler(body);
     if (result instanceof Response) return result;
-    return new Response(JSON.stringify(result), { status: 200, headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify(result), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
   });
   vi.stubGlobal("fetch", fetchMock);
   return calls;
 }
 
 export function jsonResponse(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }

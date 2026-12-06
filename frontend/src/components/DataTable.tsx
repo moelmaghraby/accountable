@@ -7,9 +7,17 @@ import {
   useReactTable,
   type ColumnDef,
   type Row,
-  type SortingFn,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, MoreHorizontal, Search, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
+  Search,
+  X,
+} from "lucide-react";
 import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
@@ -21,16 +29,18 @@ import { PAGE_SIZES, useTableUrlState } from "./useTableUrlState";
 const collator = new Intl.Collator("en", { sensitivity: "base" });
 
 /** Text A to Z ignoring case. Empty values are left as undefined, so they sort last. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const textSort: SortingFn<any> = (a, b, id) => collator.compare(String(a.getValue(id)), String(b.getValue(id)));
+export function textSort<T>(a: Row<T>, b: Row<T>, id: string): number {
+  return collator.compare(String(a.getValue(id)), String(b.getValue(id)));
+}
 
 /** Sort by a fixed order, such as stages in pipeline order. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function orderSort(order: readonly string[]): SortingFn<any> {
-  return (a, b, id) => order.indexOf(a.getValue(id) as string) - order.indexOf(b.getValue(id) as string);
+export function orderSort(order: readonly string[]) {
+  return <T,>(a: Row<T>, b: Row<T>, id: string): number =>
+    order.indexOf(a.getValue(id) as string) - order.indexOf(b.getValue(id) as string);
 }
 
 declare module "@tanstack/react-table" {
+  // The names must match TanStack's own declaration for the interfaces to merge.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData, TValue> {
     numeric?: boolean;
@@ -41,8 +51,7 @@ export interface DataTableProps<T extends { id: number }> {
   /** The table's accessible name, such as "Contacts". */
   label: string;
   rows: T[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  columns: ColumnDef<T, any>[];
+  columns: ColumnDef<T, unknown>[];
   /** The text of the searched columns for a row. */
   searchText: (row: T) => string;
   noun: { singular: string; plural: string };
@@ -91,10 +100,16 @@ export function DataTable<T extends { id: number }>({
   }
 
   // Lowercased search text per row, worked out once per data load.
-  const indexed = useMemo(() => rows.map((row) => [row, searchText(row).toLowerCase()] as const), [rows, searchText]);
+  const indexed = useMemo(
+    () => rows.map((row) => [row, searchText(row).toLowerCase()] as const),
+    [rows, searchText],
+  );
   const query = search.trim().toLowerCase();
   const filtered = useMemo(
-    () => indexed.filter(([row, text]) => (!filter || filter(row)) && (!query || text.includes(query))).map(([row]) => row),
+    () =>
+      indexed
+        .filter(([row, text]) => (!filter || filter(row)) && (!query || text.includes(query)))
+        .map(([row]) => row),
     [indexed, filter, query],
   );
 
@@ -105,7 +120,8 @@ export function DataTable<T extends { id: number }>({
     data: filtered,
     columns,
     state: { sorting: state.sorting, pagination: { pageIndex, pageSize: state.pageSize } },
-    onSortingChange: (updater) => state.setSorting(typeof updater === "function" ? updater(state.sorting) : updater),
+    onSortingChange: (updater) =>
+      state.setSorting(typeof updater === "function" ? updater(state.sorting) : updater),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -145,7 +161,12 @@ export function DataTable<T extends { id: number }>({
             autoComplete="off"
           />
           {search && (
-            <button type="button" className={styles.clear} aria-label="Clear the search box" onClick={() => changeSearch("")}>
+            <button
+              type="button"
+              className={styles.clear}
+              aria-label="Clear the search box"
+              onClick={() => changeSearch("")}
+            >
               <X size={14} aria-hidden />
             </button>
           )}
@@ -155,7 +176,11 @@ export function DataTable<T extends { id: number }>({
 
       {filtered.length === 0 ? (
         <EmptyState
-          message={query ? `No ${noun.plural} match "${search.trim()}".` : `No ${noun.plural} match these filters.`}
+          message={
+            query
+              ? `No ${noun.plural} match "${search.trim()}".`
+              : `No ${noun.plural} match these filters.`
+          }
           action={
             query ? (
               <Button variant="secondary" onClick={() => changeSearch("")}>
@@ -180,10 +205,22 @@ export function DataTable<T extends { id: number }>({
                           key={header.id}
                           scope="col"
                           className={numeric ? styles.numeric : undefined}
-                          aria-sort={canSort ? (sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none") : undefined}
+                          aria-sort={
+                            canSort
+                              ? sorted === "asc"
+                                ? "ascending"
+                                : sorted === "desc"
+                                  ? "descending"
+                                  : "none"
+                              : undefined
+                          }
                         >
                           {canSort ? (
-                            <button type="button" className={styles.sortButton} onClick={header.column.getToggleSortingHandler()}>
+                            <button
+                              type="button"
+                              className={styles.sortButton}
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
                               {flexRender(header.column.columnDef.header, header.getContext())}
                               {sorted === "asc" ? (
                                 <ArrowUp size={14} aria-hidden />
@@ -207,7 +244,13 @@ export function DataTable<T extends { id: number }>({
               </thead>
               <tbody>
                 {pageRows.map((row) => (
-                  <TableRow key={row.id} row={row} name={rowName(row.original)} onEdit={onEdit} onDelete={onDelete} />
+                  <TableRow
+                    key={row.id}
+                    row={row}
+                    name={rowName(row.original)}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                  />
                 ))}
               </tbody>
             </table>
@@ -220,7 +263,10 @@ export function DataTable<T extends { id: number }>({
             <div className={styles.paging}>
               <label className={styles.pageSize}>
                 Rows per page
-                <select value={state.pageSize} onChange={(event) => state.setPageSize(Number(event.target.value))}>
+                <select
+                  value={state.pageSize}
+                  onChange={(event) => state.setPageSize(Number(event.target.value))}
+                >
                   {PAGE_SIZES.map((size) => (
                     <option key={size} value={size}>
                       {size}
@@ -268,12 +314,19 @@ function TableRowInner<T>({ row, name, onEdit, onDelete }: TableRowProps<T>) {
   return (
     <tr>
       {row.getVisibleCells().map((cell) => (
-        <td key={cell.id} className={cell.column.columnDef.meta?.numeric ? styles.numeric : undefined}>
+        <td
+          key={cell.id}
+          className={cell.column.columnDef.meta?.numeric ? styles.numeric : undefined}
+        >
           {flexRender(cell.column.columnDef.cell, cell.getContext())}
         </td>
       ))}
       <td className={styles.actionsCell}>
-        <RowMenu name={name} onEdit={() => onEdit(row.original)} onDelete={() => onDelete(row.original)} />
+        <RowMenu
+          name={name}
+          onEdit={() => onEdit(row.original)}
+          onDelete={() => onDelete(row.original)}
+        />
       </td>
     </tr>
   );
@@ -282,7 +335,15 @@ function TableRowInner<T>({ row, name, onEdit, onDelete }: TableRowProps<T>) {
 const TableRow = memo(TableRowInner) as typeof TableRowInner;
 
 /** Edit and Delete for one row, opened with a click or the keyboard (TABLE-4). */
-export function RowMenu({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
+export function RowMenu({
+  name,
+  onEdit,
+  onDelete,
+}: {
+  name: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>

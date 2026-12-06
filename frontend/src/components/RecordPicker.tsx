@@ -83,10 +83,13 @@ export function RecordPicker({
           id={id}
           className={styles.trigger}
           aria-labelledby={`${id}-label ${id}`}
-          aria-invalid={invalid || undefined}
+          // Buttons can't take aria-invalid; the error is read out through aria-describedby.
+          data-invalid={invalid || undefined}
           aria-describedby={describedBy}
         >
-          <span className={selected ? undefined : styles.none}>{selected ? selected.name : "None"}</span>
+          <span className={selected ? undefined : styles.none}>
+            {selected ? selected.name : "None"}
+          </span>
           <ChevronsUpDown size={16} aria-hidden className={styles.chevron} />
         </button>
       </Popover.Trigger>
@@ -96,7 +99,12 @@ export function RecordPicker({
             <Command.Input className={styles.search} placeholder={`Search ${noun}s`} />
             <Command.List className={styles.list}>
               <Command.Empty className={styles.empty}>No {noun}s match.</Command.Empty>
-              <Command.Item value="none" keywords={["None"]} onSelect={() => choose(null)} className={styles.item}>
+              <Command.Item
+                value="none"
+                keywords={["None"]}
+                onSelect={() => choose(null)}
+                className={styles.item}
+              >
                 <span className={`${styles.itemName} ${styles.none}`}>None</span>
                 {value === null && <Check size={16} aria-hidden />}
               </Command.Item>
@@ -105,7 +113,10 @@ export function RecordPicker({
                   {first.map(item)}
                 </Command.Group>
               )}
-              <Command.Group heading={first.length > 0 ? othersLabel : undefined} className={styles.group}>
+              <Command.Group
+                heading={first.length > 0 ? othersLabel : undefined}
+                className={styles.group}
+              >
                 {rest.map(item)}
               </Command.Group>
             </Command.List>

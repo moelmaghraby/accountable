@@ -1,0 +1,7 @@
+# gitleaks' default rules, plus one exception: the git-ignored .env, where your own keys live.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The git-ignored .env at the repo root"
+paths = ['''^\.env$''']

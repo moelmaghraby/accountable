@@ -18,20 +18,29 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useMoveDeal, type MoveVariables } from "../../api/queries";
 import type { Deal, Pipeline } from "../../api/types";
 import { STAGE_INFO, STAGES, type Stage } from "../../lib/stages";
 import { createAnnouncements, instructions } from "./announcements";
 import { Column, columnId } from "./Column";
-import { BoardActionsContext, CardFocusContext, DealCardBody, type BoardActions, type CardFocus } from "./DealCard";
+import {
+  BoardActionsContext,
+  CardFocusContext,
+  DealCardBody,
+  type BoardActions,
+  type CardFocus,
+} from "./DealCard";
 import styles from "./Pipeline.module.css";
+import { useColumnCards } from "./useColumnCards";
 
 type Order = Record<Stage, number[]>;
 
 function orderOf(board: Pipeline): Order {
-  return Object.fromEntries(board.columns.map((c) => [c.stage, c.cards.map((card) => card.id)])) as Order;
+  return Object.fromEntries(
+    board.columns.map((c) => [c.stage, c.cards.map((card) => card.id)]),
+  ) as Order;
 }
 
 const stageOfColumnId = (id: UniqueIdentifier): Stage | null => {
@@ -46,14 +55,13 @@ function findStage(order: Order, id: UniqueIdentifier): Stage | null {
 /** The six columns, with drag and drop and the keyboard (PIPE-4, PIPE-6). */
 export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: Stage) => void }) {
   const [focusTarget, setFocusTarget] = useState<{ id: number; stage: Stage } | null>(null);
-  const move = useMoveDeal(
+  const { mutate: moveDeal } = useMoveDeal(
     useCallback((variables: MoveVariables) => {
       toast.error(`Couldn't move ${variables.dealName}. Try again.`);
       // The card went back, so a "Move to" waiting to focus it there no longer applies.
       setFocusTarget((target) => (target?.id === variables.dealId ? null : target));
     }, []),
   );
-
 
   const cardsById = useMemo(() => {
     const map = new Map<number, Deal>();
@@ -68,10 +76,14 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: Stage)
   const dragging = useRef(false);
   const boardOrder = useMemo(() => orderOf(board), [board]);
   const order = preview ?? boardOrder;
+  // The keyboard sensor keeps the coordinate getter it started the drag with, so the getter
+  // reads the latest order from here. A layout effect updates it before the next key press.
   const orderRef = useRef(order);
-  orderRef.current = order;
+  useLayoutEffect(() => {
+    orderRef.current = order;
+  }, [order]);
 
-  const announcements = useMemo(createAnnouncements, []);
+  const announcements = useMemo(() => createAnnouncements(), []);
 
   /**
    * Arrow keys with the card held: left and right go to the nearest card in the next column
@@ -137,63 +149,57 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: Stage)
 
   const submit = useCallback(
     (deal: Deal, stage: Stage, position: number) => {
-      move.mutate({ dealId: deal.id, dealName: deal.name, stage, position });
+      moveDeal({ dealId: deal.id, dealName: deal.name, stage, position });
     },
-    [move],
+    [moveDeal],
   );
 
-  const submitRef = useRef(submit);
-  submitRef.current = submit;
   const actions: BoardActions = useMemo(
     () => ({
       moveTo: (deal, stage) => {
-        submitRef.current(deal, stage, 0);
+        submit(deal, stage, 0);
         setFocusTarget({ id: deal.id, stage });
         setMessage(`${deal.name} moved to the top of ${STAGE_INFO[stage].label}.`);
       },
       isDragging: () => dragging.current,
     }),
-    [],
+    [submit],
   );
-  const focus: CardFocus = useMemo(() => ({ target: focusTarget, clear: () => setFocusTarget(null) }), [focusTarget]);
+  const focus: CardFocus = useMemo(
+    () => ({ target: focusTarget, clear: () => setFocusTarget(null) }),
+    [focusTarget],
+  );
 
-  // Each column's cards keep their identity until that column changes, so an unchanged
-  // column doesn't re-render.
-  const columnCards = useRef(new Map<Stage, { ids: number[]; byId: Map<number, Deal>; cards: Deal[] }>());
-  function cardsFor(stage: Stage): Deal[] {
-    const ids = order[stage];
-    const cached = columnCards.current.get(stage);
-    if (cached && cached.ids === ids && cached.byId === cardsById) return cached.cards;
-    const cards = ids.map((id) => cardsById.get(id)).filter((card): card is Deal => card !== undefined);
-    // A new board after another column's move still has the same cards here.
-    const same = cached && cached.cards.length === cards.length && cached.cards.every((c, i) => c === cards[i]);
-    const result = same ? cached.cards : cards;
-    columnCards.current.set(stage, { ids, byId: cardsById, cards: result });
-    return result;
-  }
+  const columnCards = useColumnCards(order, cardsById);
 
   /**
    * Prefer what's under the pointer; with the keyboard, what the card overlaps. Over a
    * column with cards, pick the nearest card in it, so the gap opens in the right place.
+   * dnd-kit calls this while rendering, so it takes the order of the same render.
    */
-  const collisionDetection: CollisionDetection = useCallback((args) => {
-    const pointer = pointerWithin(args);
-    const hits = pointer.length > 0 ? pointer : rectIntersection(args);
-    const overId = getFirstCollision(hits, "id");
-    if (overId == null) return [];
-    const stage = stageOfColumnId(overId);
-    if (stage) {
-      const ids = orderRef.current[stage];
-      if (ids.length > 0) {
-        const nearest = closestCenter({
-          ...args,
-          droppableContainers: args.droppableContainers.filter((c) => ids.includes(c.id as number)),
-        });
-        if (nearest.length > 0) return nearest;
+  const collisionDetection: CollisionDetection = useCallback(
+    (args) => {
+      const pointer = pointerWithin(args);
+      const hits = pointer.length > 0 ? pointer : rectIntersection(args);
+      const overId = getFirstCollision(hits, "id");
+      if (overId == null) return [];
+      const stage = stageOfColumnId(overId);
+      if (stage) {
+        const ids = order[stage];
+        if (ids.length > 0) {
+          const nearest = closestCenter({
+            ...args,
+            droppableContainers: args.droppableContainers.filter((c) =>
+              ids.includes(c.id as number),
+            ),
+          });
+          if (nearest.length > 0) return nearest;
+        }
       }
-    }
-    return [{ id: overId }];
-  }, []);
+      return [{ id: overId }];
+    },
+    [order],
+  );
 
   function onDragStart({ active }: DragStartEvent) {
     const current = orderOf(board);
@@ -285,7 +291,7 @@ export function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: Stage)
                 key={column.stage}
                 stage={column.stage}
                 totals={column}
-                cards={cardsFor(column.stage)}
+                cards={columnCards[column.stage]}
                 onAdd={onAdd}
               />
             ))}

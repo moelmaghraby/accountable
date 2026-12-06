@@ -32,7 +32,9 @@ interface ActivityDialogProps {
 /** "Log activity": type, description, when it happened and an optional follow-up (ACT-1). */
 export function ActivityDialog({ open, onOpenChange, parent, activity }: ActivityDialogProps) {
   const save = useSave((body: Record<string, unknown>) =>
-    activity ? api.patch<Activity>(`/activities/${activity.id}`, body) : api.post<Activity>("/activities", body),
+    activity
+      ? api.patch<Activity>(`/activities/${activity.id}`, body)
+      : api.post<Activity>("/activities", body),
   );
   const defaults: ActivityValues = {
     kind: (activity?.kind as UserActivityKind) ?? "note",
@@ -57,7 +59,9 @@ export function ActivityDialog({ open, onOpenChange, parent, activity }: Activit
           occurred_at: values.occurred_at,
           follow_up_date: emptyToNull(values.follow_up_date),
         };
-        await save.mutateAsync(activity ? changedBody(body, changed as string[]) : { ...body, ...parent });
+        await save.mutateAsync(
+          activity ? changedBody(body, changed as string[]) : { ...body, ...parent },
+        );
         toast.success(activity ? "Activity saved" : "Activity logged");
       }}
     >
@@ -88,21 +92,35 @@ export function ActivityDialog({ open, onOpenChange, parent, activity }: Activit
               )}
             />
           </Field>
-          <Field id="activity-description" label="Description" required error={errors.description?.message}>
+          <Field
+            id="activity-description"
+            label="Description"
+            required
+            error={errors.description?.message}
+          >
             <TextArea
               {...register("description")}
               {...fieldAria("activity-description", errors.description?.message)}
             />
           </Field>
           <div className={dialogStyles.row}>
-            <Field id="activity-when" label="When it happened" required error={errors.occurred_at?.message}>
+            <Field
+              id="activity-when"
+              label="When it happened"
+              required
+              error={errors.occurred_at?.message}
+            >
               <TextInput
                 type="datetime-local"
                 {...register("occurred_at")}
                 {...fieldAria("activity-when", errors.occurred_at?.message)}
               />
             </Field>
-            <Field id="activity-follow-up" label="Follow-up date" error={errors.follow_up_date?.message}>
+            <Field
+              id="activity-follow-up"
+              label="Follow-up date"
+              error={errors.follow_up_date?.message}
+            >
               <TextInput
                 type="date"
                 {...register("follow_up_date")}

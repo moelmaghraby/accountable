@@ -31,7 +31,9 @@ def _closed_between(stage: str, start: date, end: date):
 
 
 def _sum_value(conn: Connection, condition) -> tuple[int, int]:
-    row = conn.execute(select(func.coalesce(func.sum(deals.c.value_cents), 0), func.count()).where(condition)).one()
+    row = conn.execute(
+        select(func.coalesce(func.sum(deals.c.value_cents), 0), func.count()).where(condition)
+    ).one()
     return int(row[0]), int(row[1])
 
 
@@ -69,7 +71,9 @@ def build_dashboard(conn: Connection) -> dict:
     open_count = sum(stage_figure(s, "count") for s in OPEN_STAGES)
     open_expected = rules.expected_from_sum(sum(stage_figure(s, "weighted") for s in OPEN_STAGES))
 
-    won_this_month, won_this_month_count = _sum_value(conn, _closed_between("won", this_month, next_month))
+    won_this_month, won_this_month_count = _sum_value(
+        conn, _closed_between("won", this_month, next_month)
+    )
     won_last_month, _ = _sum_value(conn, _closed_between("won", last_month, this_month))
     won_window, won_count = _sum_value(conn, _closed_between("won", window_start, next_month))
     _, lost_count = _sum_value(conn, _closed_between("lost", window_start, next_month))
@@ -92,7 +96,11 @@ def build_dashboard(conn: Connection) -> dict:
     for start in rules.month_starts(today):
         row = monthly.get(start.strftime("%Y-%m"))
         months.append(
-            {"month": start, "revenue_cents": int(row.revenue) if row else 0, "deals_won": int(row.count) if row else 0}
+            {
+                "month": start,
+                "revenue_cents": int(row.revenue) if row else 0,
+                "deals_won": int(row.count) if row else 0,
+            }
         )
 
     # Funnel (decision 3): open deals at the stage or later, plus deals won in the window.
@@ -101,7 +109,9 @@ def build_dashboard(conn: Connection) -> dict:
         later_open = sum(stage_figure(s, "value") for s in OPEN_STAGES[index:])
         funnel_values.append((stage, later_open + won_window))
     new_value = funnel_values[0][1]
-    funnel = [{"stage": s, "value_cents": v, "share": _share(v, new_value)} for s, v in funnel_values]
+    funnel = [
+        {"stage": s, "value_cents": v, "share": _share(v, new_value)} for s, v in funnel_values
+    ]
 
     pipeline_by_stage = [
         {
@@ -141,7 +151,10 @@ def build_dashboard(conn: Connection) -> dict:
         "funnel": funnel,
         "pipeline_by_stage": pipeline_by_stage,
         "recent_activity": [activity_out(row) for row in recent],
-        "follow_ups": {"overdue": follow_ups(overdue_condition), "upcoming": follow_ups(upcoming_condition)},
+        "follow_ups": {
+            "overdue": follow_ups(overdue_condition),
+            "upcoming": follow_ups(upcoming_condition),
+        },
     }
 
 

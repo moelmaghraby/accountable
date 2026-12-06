@@ -53,7 +53,11 @@ export function monthLabels(today: string): MonthLabel[] {
   const first = parseDate(today.slice(0, 8) + "01");
   return Array.from({ length: 12 }, (_, index) => {
     const month = addMonths(first, index - 11);
-    return { month: toISODate(month), short: format(month, "MMM"), long: format(month, "MMMM yyyy") };
+    return {
+      month: toISODate(month),
+      short: format(month, "MMM"),
+      long: format(month, "MMMM yyyy"),
+    };
   });
 }
 

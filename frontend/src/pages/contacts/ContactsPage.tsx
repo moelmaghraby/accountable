@@ -17,7 +17,7 @@ import { STATUSES } from "../../lib/stages";
 import { ContactForm } from "./ContactForm";
 import { StatusFilter, useStatusFilter } from "./StatusFilter";
 
-const columns: ColumnDef<Contact, any>[] = [
+const columns: ColumnDef<Contact, unknown>[] = [
   {
     id: "name",
     accessorKey: "name",
@@ -32,7 +32,13 @@ const columns: ColumnDef<Contact, any>[] = [
     sortingFn: orderSort(STATUSES),
     cell: ({ row }) => <StatusBadge status={row.original.status} />,
   },
-  { id: "job_title", accessorFn: (c) => c.job_title ?? undefined, header: "Job title", sortingFn: textSort, cell: ({ row }) => row.original.job_title },
+  {
+    id: "job_title",
+    accessorFn: (c) => c.job_title ?? undefined,
+    header: "Job title",
+    sortingFn: textSort,
+    cell: ({ row }) => row.original.job_title,
+  },
   {
     id: "organization",
     accessorFn: (c) => c.organization_name ?? undefined,
@@ -40,7 +46,9 @@ const columns: ColumnDef<Contact, any>[] = [
     sortingFn: textSort,
     cell: ({ row }) =>
       row.original.organization_id && (
-        <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link>
+        <Link to={`/organizations/${row.original.organization_id}`}>
+          {row.original.organization_name}
+        </Link>
       ),
   },
   {
@@ -48,9 +56,16 @@ const columns: ColumnDef<Contact, any>[] = [
     accessorFn: (c) => c.email ?? undefined,
     header: "Email",
     sortingFn: textSort,
-    cell: ({ row }) => row.original.email && <a href={`mailto:${row.original.email}`}>{row.original.email}</a>,
+    cell: ({ row }) =>
+      row.original.email && <a href={`mailto:${row.original.email}`}>{row.original.email}</a>,
   },
-  { id: "phone", accessorFn: (c) => c.phone ?? undefined, header: "Phone", sortingFn: textSort, cell: ({ row }) => row.original.phone },
+  {
+    id: "phone",
+    accessorFn: (c) => c.phone ?? undefined,
+    header: "Phone",
+    sortingFn: textSort,
+    cell: ({ row }) => row.original.phone,
+  },
 ];
 
 const searchText = (c: Contact) =>
@@ -65,7 +80,10 @@ export function ContactsPage() {
   const remove = useDelete("contacts");
   const filter = useCallback((c: Contact) => !status || c.status === status, [status]);
   const rowName = useCallback((c: Contact) => c.name, []);
-  const onDelete = useCallback((c: Contact) => setDeleting({ kind: "contact", id: c.id, name: c.name }), []);
+  const onDelete = useCallback(
+    (c: Contact) => setDeleting({ kind: "contact", id: c.id, name: c.name }),
+    [],
+  );
 
   return (
     <>

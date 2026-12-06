@@ -11,20 +11,34 @@ export function RecordLayout({ details, children }: { details: ReactNode; childr
   );
 }
 
-export function DetailList({ items }: { items: Array<{ label: string; value: ReactNode; mono?: boolean }> }) {
+export function DetailList({
+  items,
+}: {
+  items: Array<{ label: string; value: ReactNode; mono?: boolean }>;
+}) {
   return (
     <dl className={styles.list}>
       {items.map((item) => (
         <div key={item.label} className={styles.item}>
           <dt>{item.label}</dt>
-          <dd className={item.mono ? "mono" : undefined}>{item.value ?? <span className="muted">Not set</span>}</dd>
+          <dd className={item.mono ? "mono" : undefined}>
+            {item.value ?? <span className="muted">Not set</span>}
+          </dd>
         </div>
       ))}
     </dl>
   );
 }
 
-export function DetailsHeader({ eyebrow, title, badges }: { eyebrow: string; title: string; badges?: ReactNode }) {
+export function DetailsHeader({
+  eyebrow,
+  title,
+  badges,
+}: {
+  eyebrow: string;
+  title: string;
+  badges?: ReactNode;
+}) {
   return (
     <div className={styles.header}>
       <p className={styles.eyebrow}>{eyebrow}</p>

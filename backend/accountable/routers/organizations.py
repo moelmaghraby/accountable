@@ -1,11 +1,11 @@
 """Organization endpoints."""
 
 from fastapi import APIRouter, Response
-from sqlalchemy import case, delete, func, insert, select, update
+from sqlalchemy import case, delete, func, select, update
 
 from accountable import clock
 from accountable.db import contacts, deals, organizations
-from accountable.routers import Conn, not_found
+from accountable.routers import Conn, insert_row, not_found
 from accountable.routers.deals import deal_summaries
 from accountable.rules import OPEN_STAGES
 from accountable.schemas import (
@@ -33,7 +33,9 @@ def _list_query():
             deals.c.organization_id.label("org_id"),
             func.sum(case((is_open, 1), else_=0)).label("open_deal_count"),
             func.sum(case((is_open, deals.c.value_cents), else_=0)).label("open_value_cents"),
-            func.sum(case((deals.c.stage == "won", deals.c.value_cents), else_=0)).label("won_value_cents"),
+            func.sum(case((deals.c.stage == "won", deals.c.value_cents), else_=0)).label(
+                "won_value_cents"
+            ),
         )
         .where(deals.c.organization_id.is_not(None))
         .group_by(deals.c.organization_id)
@@ -46,14 +48,16 @@ def _list_query():
         func.coalesce(deal_figures.c.open_value_cents, 0).label("open_value_cents"),
         func.coalesce(deal_figures.c.won_value_cents, 0).label("won_value_cents"),
     ).select_from(
-        organizations.outerjoin(contact_counts, contact_counts.c.org_id == organizations.c.id).outerjoin(
-            deal_figures, deal_figures.c.org_id == organizations.c.id
-        )
+        organizations.outerjoin(
+            contact_counts, contact_counts.c.org_id == organizations.c.id
+        ).outerjoin(deal_figures, deal_figures.c.org_id == organizations.c.id)
     )
 
 
 def _get_row(conn, organization_id: int):
-    row = conn.execute(_list_query().where(organizations.c.id == organization_id)).mappings().first()
+    row = (
+        conn.execute(_list_query().where(organizations.c.id == organization_id)).mappings().first()
+    )
     if row is None:
         not_found()
     return row
@@ -67,9 +71,7 @@ def list_organizations(conn: Conn):
 @router.post("/organizations", response_model=Organization, status_code=201)
 def create_organization(payload: OrganizationCreate, conn: Conn):
     now = clock.now()
-    new_id = conn.execute(
-        insert(organizations).values(**payload.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = insert_row(conn, organizations, **payload.model_dump(), created_at=now, updated_at=now)
     return _get_row(conn, new_id)
 
 
@@ -105,7 +107,10 @@ def update_organization(organization_id: int, payload: OrganizationUpdate, conn:
 def _impact(conn, organization_id: int) -> dict:
     count_contacts = select(func.count()).where(contacts.c.organization_id == organization_id)
     count_deals = select(func.count()).where(deals.c.organization_id == organization_id)
-    return {"contacts": conn.execute(count_contacts).scalar_one(), "deals": conn.execute(count_deals).scalar_one()}
+    return {
+        "contacts": conn.execute(count_contacts).scalar_one(),
+        "deals": conn.execute(count_deals).scalar_one(),
+    }
 
 
 @router.get("/organizations/{organization_id}/delete-impact", response_model=OrganizationImpact)

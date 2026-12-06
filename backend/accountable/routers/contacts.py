@@ -1,14 +1,21 @@
 """Contact endpoints, including the contact timeline (RULE-8)."""
 
 from fastapi import APIRouter, Response
-from sqlalchemy import Connection, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, delete, func, or_, select, update
 
 from accountable import clock, rules
 from accountable.db import activities, contacts, deals, organizations
-from accountable.routers import Conn, check_links, not_found
+from accountable.routers import Conn, check_links, insert_row, not_found
 from accountable.routers.activities import timeline_query
 from accountable.routers.deals import deal_summaries
-from accountable.schemas import Activity, Contact, ContactCreate, ContactDetail, ContactImpact, ContactUpdate
+from accountable.schemas import (
+    Activity,
+    Contact,
+    ContactCreate,
+    ContactDetail,
+    ContactImpact,
+    ContactUpdate,
+)
 
 router = APIRouter(tags=["contacts"])
 
@@ -36,7 +43,7 @@ def create_contact(payload: ContactCreate, conn: Conn):
     fields = payload.model_dump()
     check_links(conn, fields)
     now = clock.now()
-    new_id = conn.execute(insert(contacts).values(**fields, created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = insert_row(conn, contacts, **fields, created_at=now, updated_at=now)
     return _get_row(conn, new_id)
 
 
@@ -44,7 +51,9 @@ def create_contact(payload: ContactCreate, conn: Conn):
 def get_contact(contact_id: int, conn: Conn):
     row = dict(_get_row(conn, contact_id))
     row["organization"] = (
-        {"id": row["organization_id"], "name": row["organization_name"]} if row["organization_id"] else None
+        {"id": row["organization_id"], "name": row["organization_name"]}
+        if row["organization_id"]
+        else None
     )
     row["deals"] = deal_summaries(conn, deals.c.main_contact_id == contact_id)
     return row
@@ -57,9 +66,15 @@ def update_contact(contact_id: int, payload: ContactUpdate, conn: Conn):
     check_links(conn, fields)
     new_status = fields.pop("status", None)
     if fields:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**fields, updated_at=clock.now()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**fields, updated_at=clock.now())
+        )
     if new_status is not None:
-        rules.change_status(conn, contact_id, new_status)  # decision 5: every status change is logged
+        rules.change_status(
+            conn, contact_id, new_status
+        )  # decision 5: every status change is logged
     return _get_row(conn, contact_id)
 
 

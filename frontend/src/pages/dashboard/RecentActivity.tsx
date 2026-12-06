@@ -13,7 +13,10 @@ export function RecentActivity({ entries }: { entries: Activity[] }) {
   return (
     <Panel title="Recent activity">
       {entries.length === 0 ? (
-        <EmptyState compact message="Nothing logged yet. Log a call, email or note on a contact or deal." />
+        <EmptyState
+          compact
+          message="Nothing logged yet. Log a call, email or note on a contact or deal."
+        />
       ) : (
         <ol className={timelineStyles.timeline}>
           {entries.map((entry) => {
@@ -21,10 +24,21 @@ export function RecentActivity({ entries }: { entries: Activity[] }) {
             const parent = entry.deal
               ? { href: `/deals/${entry.deal.id}`, name: entry.deal.name, ParentIcon: Briefcase }
               : entry.contact
-                ? { href: `/contacts/${entry.contact.id}`, name: entry.contact.name, ParentIcon: User }
+                ? {
+                    href: `/contacts/${entry.contact.id}`,
+                    name: entry.contact.name,
+                    ParentIcon: User,
+                  }
                 : null;
             return (
-              <li key={entry.id} className={entry.is_system ? `${timelineStyles.entry} ${timelineStyles.system}` : timelineStyles.entry}>
+              <li
+                key={entry.id}
+                className={
+                  entry.is_system
+                    ? `${timelineStyles.entry} ${timelineStyles.system}`
+                    : timelineStyles.entry
+                }
+              >
                 <span className={timelineStyles.icon} style={ACTIVITY_TINTS[entry.kind]}>
                   <Icon size={16} aria-hidden />
                   <span className="visually-hidden">{ACTIVITY_LABELS[entry.kind]}</span>
@@ -38,7 +52,11 @@ export function RecentActivity({ entries }: { entries: Activity[] }) {
                     </Link>
                   )}
                 </div>
-                <time dateTime={entry.occurred_at} className={styles.ago} title={formatDateTime(entry.occurred_at)}>
+                <time
+                  dateTime={entry.occurred_at}
+                  className={styles.ago}
+                  title={formatDateTime(entry.occurred_at)}
+                >
                   {timeAgo(entry.occurred_at)}
                 </time>
               </li>

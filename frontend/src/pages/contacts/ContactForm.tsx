@@ -21,20 +21,35 @@ interface ContactFormProps {
   onSaved?: (contact: Contact) => void;
 }
 
+function savedContactValues(contact: Contact): ContactValues {
+  return {
+    name: contact.name,
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    job_title: contact.job_title ?? "",
+    organization_id: contact.organization_id,
+    status: contact.status,
+  };
+}
+
+function newContactValues(initial: Partial<ContactValues> | undefined): ContactValues {
+  return {
+    name: "",
+    email: "",
+    phone: "",
+    job_title: "",
+    organization_id: initial?.organization_id ?? null,
+    status: initial?.status ?? "lead", // CON-1: a new contact starts as a lead
+  };
+}
+
 export function ContactForm({ open, onOpenChange, contact, initial, onSaved }: ContactFormProps) {
   const organizations = useOrganizations();
   const save = useSave((body: Record<string, unknown>) =>
-    contact ? api.patch<Contact>(`/contacts/${contact.id}`, body) : api.post<Contact>("/contacts", body),
+    contact
+      ? api.patch<Contact>(`/contacts/${contact.id}`, body)
+      : api.post<Contact>("/contacts", body),
   );
-
-  const defaults: ContactValues = {
-    name: contact?.name ?? "",
-    email: contact?.email ?? "",
-    phone: contact?.phone ?? "",
-    job_title: contact?.job_title ?? "",
-    organization_id: contact?.organization_id ?? initial?.organization_id ?? null,
-    status: contact?.status ?? initial?.status ?? "lead", // CON-1: a new contact starts as a lead
-  };
 
   return (
     <FormDialog<ContactValues>
@@ -43,7 +58,7 @@ export function ContactForm({ open, onOpenChange, contact, initial, onSaved }: C
       title={contact ? "Edit contact" : "New contact"}
       submitLabel="Save contact"
       schema={contactSchema}
-      defaultValues={defaults}
+      defaultValues={contact ? savedContactValues(contact) : newContactValues(initial)}
       failureMessage="Couldn't save the contact. Try again."
       onSubmit={async (values, changed) => {
         const body = {
@@ -54,7 +69,9 @@ export function ContactForm({ open, onOpenChange, contact, initial, onSaved }: C
           organization_id: values.organization_id,
           status: values.status as Status,
         };
-        const saved = await save.mutateAsync(contact ? changedBody(body, changed as string[]) : body);
+        const saved = await save.mutateAsync(
+          contact ? changedBody(body, changed as string[]) : body,
+        );
         toast.success("Contact saved");
         onSaved?.(saved);
       }}
@@ -62,7 +79,11 @@ export function ContactForm({ open, onOpenChange, contact, initial, onSaved }: C
       {({ register, control, formState: { errors } }) => (
         <>
           <Field id="contact-name" label="Name" required error={errors.name?.message}>
-            <TextInput {...register("name")} {...fieldAria("contact-name", errors.name?.message)} autoComplete="off" />
+            <TextInput
+              {...register("name")}
+              {...fieldAria("contact-name", errors.name?.message)}
+              autoComplete="off"
+            />
           </Field>
           <div className={dialogStyles.row}>
             <Field id="contact-email" label="Email" error={errors.email?.message}>
@@ -74,11 +95,19 @@ export function ContactForm({ open, onOpenChange, contact, initial, onSaved }: C
               />
             </Field>
             <Field id="contact-phone" label="Phone" error={errors.phone?.message}>
-              <TextInput {...register("phone")} {...fieldAria("contact-phone", errors.phone?.message)} autoComplete="off" />
+              <TextInput
+                {...register("phone")}
+                {...fieldAria("contact-phone", errors.phone?.message)}
+                autoComplete="off"
+              />
             </Field>
           </div>
           <Field id="contact-job" label="Job title" error={errors.job_title?.message}>
-            <TextInput {...register("job_title")} {...fieldAria("contact-job", errors.job_title?.message)} autoComplete="off" />
+            <TextInput
+              {...register("job_title")}
+              {...fieldAria("contact-job", errors.job_title?.message)}
+              autoComplete="off"
+            />
           </Field>
           <div className={dialogStyles.row}>
             <Field id="contact-org" label="Organization" error={errors.organization_id?.message}>

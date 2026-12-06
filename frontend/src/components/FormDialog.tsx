@@ -3,7 +3,13 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
+import {
+  useForm,
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from "react-hook-form";
 import { toast } from "sonner";
 import type { ZodType } from "zod";
 import { ApiError } from "../api/client";
@@ -124,14 +130,22 @@ function FormBody<V extends FieldValues>({
           </Button>
         </div>
       </form>
-      <button type="button" className={styles.close} aria-label="Close" onClick={() => requestClose()}>
+      <button
+        type="button"
+        className={styles.close}
+        aria-label="Close"
+        onClick={() => requestClose()}
+      >
         <X size={18} aria-hidden />
       </button>
 
       <AlertDialog.Root open={confirmingDiscard} onOpenChange={setConfirmingDiscard}>
         <AlertDialog.Portal>
           <AlertDialog.Overlay className={styles.overlay} />
-          <AlertDialog.Content className={`${styles.content} ${styles.confirm}`} aria-describedby={undefined}>
+          <AlertDialog.Content
+            className={`${styles.content} ${styles.confirm}`}
+            aria-describedby={undefined}
+          >
             <AlertDialog.Title className={styles.title}>Discard your changes?</AlertDialog.Title>
             <div className={styles.footer}>
               <AlertDialog.Cancel asChild>

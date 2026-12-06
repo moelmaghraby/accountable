@@ -1,5 +1,13 @@
 import type { Deal, Pipeline } from "../api/types";
-import { applyMove, boardTotals, expectedCents, expectedFromSum, followUpBucket, isLate, usualProbability } from "./rules";
+import {
+  applyMove,
+  boardTotals,
+  expectedCents,
+  expectedFromSum,
+  followUpBucket,
+  isLate,
+  usualProbability,
+} from "./rules";
 import { STAGES, type Stage } from "./stages";
 
 const TODAY = "2026-12-02";
@@ -33,10 +41,28 @@ const EXPECTED_EXAMPLES: [Array<[number, number]>, number][] = [
   [[[100, 50]], 50],
   [[[1, 50]], 1],
   [[[1, 49]], 0],
-  [[[333, 33], [333, 33]], 220],
+  [
+    [
+      [333, 33],
+      [333, 33],
+    ],
+    220,
+  ],
   [[[12345, 10]], 1235],
-  [[[1250000, 25], [500000, 75]], 687500],
-  [[[999, 75], [1001, 25]], 1000],
+  [
+    [
+      [1250000, 25],
+      [500000, 75],
+    ],
+    687500,
+  ],
+  [
+    [
+      [999, 75],
+      [1001, 25],
+    ],
+    1000,
+  ],
 ];
 
 test.each(EXPECTED_EXAMPLES)("expectedCents(%j) is %i", (deals, expected) => {
@@ -91,7 +117,12 @@ function column(b: Pipeline, stage: Stage) {
 }
 
 test("boardTotals counts open deals only overall", () => {
-  const b = board([deal("new", 10000), deal("new", 33333), deal("proposal", 100001), deal("won", 999900)]);
+  const b = board([
+    deal("new", 10000),
+    deal("new", 33333),
+    deal("proposal", 100001),
+    deal("won", 999900),
+  ]);
   expect(column(b, "new")).toMatchObject({ count: 2, value_cents: 43333, expected_cents: 4333 });
   expect(column(b, "won")).toMatchObject({ count: 1, expected_cents: 999900 });
   expect(b.totals).toEqual({ count: 3, value_cents: 143334, expected_cents: 54334 });
@@ -115,8 +146,16 @@ describe("applyMove", () => {
     const movedCard = column(after, "proposal").cards[1];
     expect(movedCard.probability).toBe(50);
     expect(movedCard.expected_cents).toBe(500000);
-    expect(column(after, "qualified")).toMatchObject({ count: 0, value_cents: 0, expected_cents: 0 });
-    expect(column(after, "proposal")).toMatchObject({ count: 2, value_cents: 1500000, expected_cents: 750000 });
+    expect(column(after, "qualified")).toMatchObject({
+      count: 0,
+      value_cents: 0,
+      expected_cents: 0,
+    });
+    expect(column(after, "proposal")).toMatchObject({
+      count: 2,
+      value_cents: 1500000,
+      expected_cents: 750000,
+    });
     expect(before.totals.expected_cents).toBe(650000);
     expect(after.totals.expected_cents).toBe(750000);
   });
@@ -131,7 +170,13 @@ describe("applyMove", () => {
     const late = deal("negotiation", 100000, { close_date: "2026-11-01", is_late: true });
     const after = applyMove(board([late]), late.id, "won", 0);
     const won = column(after, "won").cards[0];
-    expect(won).toMatchObject({ stage: "won", probability: 100, close_date: TODAY, closed_at: TODAY, is_late: false });
+    expect(won).toMatchObject({
+      stage: "won",
+      probability: 100,
+      close_date: TODAY,
+      closed_at: TODAY,
+      is_late: false,
+    });
     expect(after.totals).toEqual({ count: 0, value_cents: 0, expected_cents: 0 });
   });
 
@@ -139,7 +184,12 @@ describe("applyMove", () => {
     const won = deal("won", 100000, { close_date: "2026-11-20", closed_at: "2026-11-20" });
     const after = applyMove(board([won]), won.id, "negotiation", 0);
     const reopened = column(after, "negotiation").cards[0];
-    expect(reopened).toMatchObject({ probability: 75, close_date: "2026-11-20", closed_at: null, is_late: true });
+    expect(reopened).toMatchObject({
+      probability: 75,
+      close_date: "2026-11-20",
+      closed_at: null,
+      is_late: true,
+    });
     expect(after.totals).toEqual({ count: 1, value_cents: 100000, expected_cents: 75000 });
   });
 

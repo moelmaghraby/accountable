@@ -16,7 +16,7 @@
   border-color: var(--ink-muted);
 }
 
-.trigger[aria-invalid="true"] {
+.trigger[data-invalid="true"] {
   border-color: var(--raspberry-ink);
 }
 

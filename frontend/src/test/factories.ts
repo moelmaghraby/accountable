@@ -1,6 +1,6 @@
-import type { Activity, Contact, Deal } from "../api/types";
-import { expectedFromSum, usualProbability } from "../lib/rules";
-import type { Stage } from "../lib/stages";
+import type { Activity, Contact, Deal, Pipeline } from "../api/types";
+import { boardTotals, expectedFromSum, usualProbability } from "../lib/rules";
+import { STAGES, type Stage } from "../lib/stages";
 
 let id = 1000;
 
@@ -64,4 +64,15 @@ export function deal(stage: Stage = "new", extra: Partial<Deal> = {}): Deal {
     updated_at: "",
     ...extra,
   };
+}
+
+/** A board with each card in its stage's column, in the order given, and the API's totals. */
+export function pipeline(cards: Deal[], today = "2026-12-06"): Pipeline {
+  const empty = { count: 0, value_cents: 0, expected_cents: 0 };
+  const columns = STAGES.map((stage) => ({
+    stage,
+    ...empty,
+    cards: cards.filter((card) => card.stage === stage),
+  }));
+  return boardTotals({ today, totals: empty, columns });
 }

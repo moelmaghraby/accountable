@@ -21,14 +21,17 @@ export interface TableUrlState {
 export function useTableUrlState(defaultSort: { id: string; desc: boolean }): TableUrlState {
   const [params] = useSearchParams();
   const updateParams = useUpdateSearchParams();
-  const update = (changes: Record<string, string | null>, resetPage = false) => updateParams(changes, { resetPage });
+  const update = (changes: Record<string, string | null>, resetPage = false) =>
+    updateParams(changes, { resetPage });
 
   const search = params.get("q") ?? "";
   const sortId = params.get("sort") ?? defaultSort.id;
   const dir = params.get("dir");
   const desc = dir ? dir === "desc" : params.get("sort") ? false : defaultSort.desc;
   const sizeParam = Number(params.get("size"));
-  const pageSize = (PAGE_SIZES as readonly number[]).includes(sizeParam) ? sizeParam : PAGE_SIZES[0];
+  const pageSize = (PAGE_SIZES as readonly number[]).includes(sizeParam)
+    ? sizeParam
+    : PAGE_SIZES[0];
   const pageIndex = Math.max(0, (Number(params.get("page")) || 1) - 1);
   const sorting = useMemo(() => [{ id: sortId, desc }], [sortId, desc]);
 
@@ -41,7 +44,10 @@ export function useTableUrlState(defaultSort: { id: string; desc: boolean }): Ta
     setSorting: (next) => {
       const first = next[0] ?? defaultSort;
       const isDefault = first.id === defaultSort.id && first.desc === defaultSort.desc;
-      update({ sort: isDefault ? null : first.id, dir: isDefault ? null : first.desc ? "desc" : "asc" }, true);
+      update(
+        { sort: isDefault ? null : first.id, dir: isDefault ? null : first.desc ? "desc" : "asc" },
+        true,
+      );
     },
     setPageSize: (size) => update({ size: size === PAGE_SIZES[0] ? null : String(size) }, true),
     setPageIndex: (index) => update({ page: index === 0 ? null : String(index + 1) }),

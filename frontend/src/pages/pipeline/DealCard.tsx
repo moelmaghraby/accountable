@@ -1,7 +1,15 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Building2, User } from "lucide-react";
-import { createContext, memo, useCallback, useContext, useEffect, useRef, type MouseEvent } from "react";
+import {
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  type MouseEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import type { Deal } from "../../api/types";
 import { LateBadge } from "../../components/Badge";
@@ -20,7 +28,10 @@ export interface BoardActions {
 }
 
 /** Stable for the life of the board, so cards don't re-render when it's read. */
-export const BoardActionsContext = createContext<BoardActions>({ moveTo: () => {}, isDragging: () => false });
+export const BoardActionsContext = createContext<BoardActions>({
+  moveTo: () => {},
+  isDragging: () => false,
+});
 
 export interface CardFocus {
   /** The card to focus once it's in its new column, after a Move to menu choice. */
@@ -58,7 +69,9 @@ export const DealCardBody = memo(function DealCardBody({ deal }: { deal: Deal })
           <span className={styles.cardProbability}>{deal.probability}%</span>
         </span>
         {deal.close_date && (
-          <span className={deal.is_late ? `${styles.cardDate} ${styles.late} late` : styles.cardDate}>
+          <span
+            className={deal.is_late ? `${styles.cardDate} ${styles.late} late` : styles.cardDate}
+          >
             {formatShortDate(deal.close_date)}
           </span>
         )}
@@ -75,7 +88,15 @@ export const DealCardBody = memo(function DealCardBody({ deal }: { deal: Deal })
  */
 export const DealCard = memo(function DealCard({ deal }: { deal: Deal }) {
   const data: CardData = { type: "card", name: deal.name, stage: deal.stage };
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: deal.id,
     data,
   });

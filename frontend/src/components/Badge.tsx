@@ -1,7 +1,17 @@
 import { STAGE_INFO, STATUS_INFO, type Stage, type Status } from "../lib/stages";
 import styles from "./Badge.module.css";
 
-function Pill({ label, tint, ink, mark }: { label: string; tint: string; ink: string; mark: string }) {
+function Pill({
+  label,
+  tint,
+  ink,
+  mark,
+}: {
+  label: string;
+  tint: string;
+  ink: string;
+  mark: string;
+}) {
   return (
     <span className={styles.badge} style={{ background: tint, color: ink }}>
       <span className={styles.dot} style={{ background: mark }} aria-hidden />
@@ -25,7 +35,15 @@ export function LateBadge() {
   return <span className={styles.late}>Late</span>;
 }
 
-export function CountChip({ count, alert = false, label }: { count: number; alert?: boolean; label?: string }) {
+export function CountChip({
+  count,
+  alert = false,
+  label,
+}: {
+  count: number;
+  alert?: boolean;
+  label?: string;
+}) {
   return (
     <span className={alert ? `${styles.chip} ${styles.alert}` : styles.chip} aria-label={label}>
       {count}

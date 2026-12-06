@@ -10,8 +10,14 @@ interface CommonProps {
   icon?: ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
 }
 
-export function buttonClass(variant: ButtonVariant = "secondary", size: "default" | "small" = "default", extra = "") {
-  return [styles.button, styles[variant], size === "small" ? styles.small : "", extra].filter(Boolean).join(" ");
+export function buttonClass(
+  variant: ButtonVariant = "secondary",
+  size: "default" | "small" = "default",
+  extra = "",
+) {
+  return [styles.button, styles[variant], size === "small" ? styles.small : "", extra]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function Button({
@@ -32,7 +38,14 @@ export function Button({
   );
 }
 
-export function ButtonLink({ variant, size, icon: Icon, className, children, ...rest }: CommonProps & LinkProps) {
+export function ButtonLink({
+  variant,
+  size,
+  icon: Icon,
+  className,
+  children,
+  ...rest
+}: CommonProps & LinkProps) {
   return (
     <Link className={buttonClass(variant, size, className)} {...rest}>
       {Icon && <Icon size={16} aria-hidden />}

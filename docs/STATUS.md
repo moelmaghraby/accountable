@@ -10,6 +10,7 @@ You need **Node 24 or later** and **[uv](https://docs.astral.sh/uv/)**. Nothing 
 
 - **Start:** `npm run dev`, then open `http://localhost:5173`. The first run installs the npm packages, Python and the Python packages, and creates the database with the sample data. Later runs skip what's already there. Ctrl+C stops everything.
 - **Test:** `npm test` runs the type checks, Vitest, pytest and Playwright, and stops at the first failure. `npm run test:unit` skips Playwright; `npm run test:e2e` runs only Playwright. The tests use their own ports (8100 and 5273) and their own database in `e2e/.tmp/`, so they never touch your data and can run while `npm run dev` is running.
+- **Check:** `npm run check` runs gitleaks (every branch's history and the working tree, allowing only the git-ignored `.env`), Prettier and ESLint for the frontend, ruff format and ruff check for the backend, ty, and everything in `npm test`. It runs every step even after a failure, then lists what failed. The unit tests must cover at least 80% of the code: lines, statements, functions and branches in the frontend, and lines in the backend. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting. gitleaks must be installed (`brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows).
 - **Reset the data:** `npm run seed` asks before it deletes everything and loads the sample data. `npm run seed -- --yes` skips the question. `npm run seed -- --large` loads the large set used for the speed checks.
 
 The data lives in `data/accountable.db`, which git ignores.
@@ -80,7 +81,15 @@ The review against `docs/REVIEW.md` found one Important bug, which is fixed, and
 - **Record pages list deals the way the code says:** open deals by close date (undated last), then closed deals newest first.
 - **`e2e/keyboard.spec.ts` was flaky.** It pressed Tab before focus came back from the organization list, and Enter on Delete before the linked records were counted. It now waits for both, as a keyboard user would.
 
+## The checks (harness branch)
+
+- `npm run check`, `npm run check:quick` and `npm run format`, with their steps in `scripts/steps.mjs`. The configs are `frontend/eslint.config.js` (typescript-eslint, React Hooks and jsx-a11y recommended rules, complexity 15), `frontend/.prettierrc.json`, `[tool.ruff]`, `[tool.ty]` and `[tool.coverage]` in `pyproject.toml` (C901 at 15), the coverage thresholds in `frontend/vite.config.ts`, and `.gitleaks.toml`.
+- What the checks found is fixed, without disabling rules: the three forms over complexity 15 were split into helpers, `seed.build_standard` was split into helpers that produce the same data, new rows' ids come from one `insert_row` helper, the board no longer writes refs during render, `any` was replaced with real types, and the record picker shows its error state through `aria-describedby` and `data-invalid`, since buttons can't take `aria-invalid`.
+- Frontend unit test coverage went from about 57% to over 97%, with new behavior tests for the pages, components and API client.
+
 ## Next
+
+- Possible bug found while writing tests, not yet checked in a browser: a click on a deal card straight after a pointer drag may open the deal page with a full page load, because dnd-kit stops the click before React's handler can cancel it (`DealCard.tsx`).
 
 - From the review, still open:
   - **Two quick board moves that both fail** can leave the first one showing until the next refresh. This is rare, and it needs a different way to undo optimistic moves.

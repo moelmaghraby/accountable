@@ -12,7 +12,12 @@ def timeline(client, kind, record_id):
 def test_create_list_and_names(client, make):
     org = make.org(name="Halcyon Health")
     contact = make.contact(name="Priya Shah")
-    deal = make.deal(name=" Clinic rollout ", organization_id=org["id"], main_contact_id=contact["id"], value_cents=12_500_00)
+    deal = make.deal(
+        name=" Clinic rollout ",
+        organization_id=org["id"],
+        main_contact_id=contact["id"],
+        value_cents=12_500_00,
+    )
     assert deal["name"] == "Clinic rollout"
     assert deal["organization_name"] == "Halcyon Health"
     assert deal["main_contact_name"] == "Priya Shah"
@@ -33,7 +38,9 @@ def test_new_deal_takes_stage_probability_unless_given(make):
 def test_new_deal_goes_to_top_of_column(client, make):
     first = make.deal(stage="proposal")
     second = make.deal(stage="proposal")
-    column = next(c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "proposal")
+    column = next(
+        c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "proposal"
+    )
     assert [card["id"] for card in column["cards"]] == [second["id"], first["id"]]
 
 
@@ -68,7 +75,9 @@ def test_patch_changes_only_fields_sent(make):
 def test_unknown_id_is_404(client):
     assert client.get("/api/deals/999").status_code == 404
     assert client.patch("/api/deals/999", json={"name": "X"}).status_code == 404
-    assert client.post("/api/deals/999/move", json={"stage": "new", "position": 0}).status_code == 404
+    assert (
+        client.post("/api/deals/999/move", json={"stage": "new", "position": 0}).status_code == 404
+    )
     assert client.get("/api/deals/999/timeline").status_code == 404
 
 
@@ -141,7 +150,9 @@ def test_to_won_makes_qualified_contact_customer(client, make):
     deal = make.deal(stage="negotiation", main_contact_id=contact["id"])
     make.patch("deals", deal["id"], stage="won")
     assert client.get(f"/api/contacts/{contact['id']}").json()["status"] == "customer"
-    own_entries = [e for e in timeline(client, "contacts", contact["id"]) if e["contact_id"] == contact["id"]]
+    own_entries = [
+        e for e in timeline(client, "contacts", contact["id"]) if e["contact_id"] == contact["id"]
+    ]
     assert [e["description"] for e in own_entries] == ["Status changed from Qualified to Customer"]
 
 
@@ -149,7 +160,9 @@ def test_existing_customer_gets_no_entry(client, make):
     contact = make.contact(status="customer")
     deal = make.deal(stage="negotiation", main_contact_id=contact["id"])
     make.patch("deals", deal["id"], stage="won")
-    own_entries = [e for e in timeline(client, "contacts", contact["id"]) if e["contact_id"] == contact["id"]]
+    own_entries = [
+        e for e in timeline(client, "contacts", contact["id"]) if e["contact_id"] == contact["id"]
+    ]
     assert own_entries == []
 
 
@@ -180,7 +193,9 @@ def test_stage_change_in_form_goes_to_top_of_new_column(client, make):
     b = make.deal(stage="proposal")
     moving = make.deal(stage="qualified")
     make.patch("deals", moving["id"], stage="proposal")
-    column = next(c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "proposal")
+    column = next(
+        c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "proposal"
+    )
     assert [card["id"] for card in column["cards"]] == [moving["id"], b["id"], a["id"]]
 
 

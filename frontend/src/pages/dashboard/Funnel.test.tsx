@@ -23,10 +23,16 @@ test("each stage is named, with its value and share as text", () => {
   ]);
   // The stage name sits beside its color, so color isn't the only cue (A11Y-3).
   expect(within(items[2]).getByText("Proposal").querySelector("span[aria-hidden]")).not.toBeNull();
-  expect(screen.getByText(/of the value that entered New was won\./)).toHaveTextContent("42% of the value that entered New was won.");
+  expect(screen.getByText(/of the value that entered New was won\./)).toHaveTextContent(
+    "42% of the value that entered New was won.",
+  );
 });
 
 test("with no deals it shows the empty state", () => {
-  renderWithProviders(<Funnel rows={rows.map((row) => ({ ...row, value_cents: 0, share: null }))} />);
-  expect(screen.getByText("No deals yet. The funnel fills in as deals move through the stages.")).toBeInTheDocument();
+  renderWithProviders(
+    <Funnel rows={rows.map((row) => ({ ...row, value_cents: 0, share: null }))} />,
+  );
+  expect(
+    screen.getByText("No deals yet. The funnel fills in as deals move through the stages."),
+  ).toBeInTheDocument();
 });

@@ -23,7 +23,9 @@ export function monthRange(months: Month[]): string {
   const first = monthLong(months[0].month);
   const last = monthLong(months[months.length - 1].month);
   const [firstName, firstYear] = first.split(" ");
-  return firstYear === last.split(" ")[1] ? `from ${firstName} to ${last}` : `from ${first} to ${last}`;
+  return firstYear === last.split(" ")[1]
+    ? `from ${firstName} to ${last}`
+    : `from ${first} to ${last}`;
 }
 
 export function highestIndex(points: ChartPoint[], key: "revenue_cents" | "deals_won"): number {

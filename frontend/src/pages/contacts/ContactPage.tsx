@@ -12,7 +12,12 @@ import { EmptyState } from "../../components/EmptyState";
 import { LoadState } from "../../components/LoadState";
 import { usePageTitle } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
-import { DetailList, DetailsActions, DetailsHeader, RecordLayout } from "../../components/RecordLayout";
+import {
+  DetailList,
+  DetailsActions,
+  DetailsHeader,
+  RecordLayout,
+} from "../../components/RecordLayout";
 import { TimelinePanel } from "../../components/Timeline";
 import { DealForm } from "../deals/DealForm";
 import { NotFoundPage } from "../NotFoundPage";
@@ -31,7 +36,9 @@ export function ContactPage() {
 
   if (!Number.isInteger(id) || isNotFound(contact.error)) return <NotFoundPage />;
   if (contact.data === undefined) {
-    return <LoadState what="this contact" error={contact.error} onRetry={() => contact.refetch()} />;
+    return (
+      <LoadState what="this contact" error={contact.error} onRetry={() => contact.refetch()} />
+    );
   }
   const person = contact.data;
 
@@ -39,17 +46,26 @@ export function ContactPage() {
     <RecordLayout
       details={
         <Panel>
-          <DetailsHeader eyebrow="Contact" title={person.name} badges={<StatusBadge status={person.status} />} />
+          <DetailsHeader
+            eyebrow="Contact"
+            title={person.name}
+            badges={<StatusBadge status={person.status} />}
+          />
           <DetailList
             items={[
               { label: "Job title", value: person.job_title },
               {
                 label: "Organization",
                 value: person.organization && (
-                  <Link to={`/organizations/${person.organization.id}`}>{person.organization.name}</Link>
+                  <Link to={`/organizations/${person.organization.id}`}>
+                    {person.organization.name}
+                  </Link>
                 ),
               },
-              { label: "Email", value: person.email && <a href={`mailto:${person.email}`}>{person.email}</a> },
+              {
+                label: "Email",
+                value: person.email && <a href={`mailto:${person.email}`}>{person.email}</a>,
+              },
               { label: "Phone", value: person.phone },
             ]}
           />
@@ -82,9 +98,19 @@ export function ContactPage() {
           <DealList deals={person.deals} />
         )}
       </Panel>
-      <TimelinePanel entries={timeline.data} error={timeline.error} onRetry={() => timeline.refetch()} parent={{ contact_id: person.id }} showDealLinks />
+      <TimelinePanel
+        entries={timeline.data}
+        error={timeline.error}
+        onRetry={() => timeline.refetch()}
+        parent={{ contact_id: person.id }}
+        showDealLinks
+      />
 
-      <ContactForm open={dialog === "edit"} onOpenChange={(open) => !open && setDialog(null)} contact={person} />
+      <ContactForm
+        open={dialog === "edit"}
+        onOpenChange={(open) => !open && setDialog(null)}
+        contact={person}
+      />
       <DealForm
         open={dialog === "deal"}
         onOpenChange={(open) => !open && setDialog(null)}

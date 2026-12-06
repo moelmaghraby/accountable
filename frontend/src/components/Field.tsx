@@ -51,31 +51,60 @@ export function fieldAria(id: string, error?: string) {
   };
 }
 
-export function TextInput({ ref, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
-  return <input ref={ref} className={[styles.input, className].filter(Boolean).join(" ")} {...props} />;
+export function TextInput({
+  ref,
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
+  return (
+    <input ref={ref} className={[styles.input, className].filter(Boolean).join(" ")} {...props} />
+  );
 }
 
-export function TextArea({ ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
-  return <textarea ref={ref} className={`${styles.input} ${styles.textarea}`} rows={4} {...props} />;
+export function TextArea({
+  ref,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
+  return (
+    <textarea ref={ref} className={`${styles.input} ${styles.textarea}`} rows={4} {...props} />
+  );
 }
 
 /** A money field in dollars, with the `$` sign inside (FORM-4). */
-export function MoneyInput({ ref, ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
+export function MoneyInput({
+  ref,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   return (
     <div className={styles.affixed}>
       <span className={styles.prefix} aria-hidden>
         $
       </span>
-      <input ref={ref} className={`${styles.input} ${styles.withPrefix} mono`} inputMode="decimal" autoComplete="off" {...props} />
+      <input
+        ref={ref}
+        className={`${styles.input} ${styles.withPrefix} mono`}
+        inputMode="decimal"
+        autoComplete="off"
+        {...props}
+      />
     </div>
   );
 }
 
 /** A probability from 0 to 100, with the `%` sign inside (FORM-4). */
-export function PercentInput({ ref, ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
+export function PercentInput({
+  ref,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   return (
     <div className={styles.affixed}>
-      <input ref={ref} className={`${styles.input} ${styles.withSuffix} mono`} inputMode="numeric" autoComplete="off" {...props} />
+      <input
+        ref={ref}
+        className={`${styles.input} ${styles.withSuffix} mono`}
+        inputMode="numeric"
+        autoComplete="off"
+        {...props}
+      />
       <span className={styles.suffix} aria-hidden>
         %
       </span>

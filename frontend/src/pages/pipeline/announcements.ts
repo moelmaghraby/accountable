@@ -2,7 +2,13 @@
  * What a screen reader hears while a card is moved with the keyboard or pointer (PIPE-6).
  * Pure functions of the dnd-kit event data, so they can be tested on their own.
  */
-import type { Announcements, DragEndEvent, DragOverEvent, DragStartEvent, ScreenReaderInstructions } from "@dnd-kit/core";
+import type {
+  Announcements,
+  DragEndEvent,
+  DragOverEvent,
+  DragStartEvent,
+  ScreenReaderInstructions,
+} from "@dnd-kit/core";
 import { STAGE_INFO, type Stage } from "../../lib/stages";
 
 export interface CardData {
@@ -45,7 +51,10 @@ export function cancelledText(name: string, stage: Stage) {
 }
 
 /** Where the active card would land: the stage, its position from 1 and the column's size. */
-export function landing(active: Active, over: Over): { stage: Stage; position: number; total: number } | null {
+export function landing(
+  active: Active,
+  over: Over,
+): { stage: Stage; position: number; total: number } | null {
   if (!over) return null;
   const data = over.data.current as Data;
   if (!data) return null;
@@ -83,7 +92,9 @@ export function createAnnouncements(): Announcements {
   return {
     onDragStart: ({ active }) => {
       const sortable = (active.data.current as CardData | undefined)?.sortable;
-      last = sortable ? `${sortable.containerId}:${sortable.index + 1}:${sortable.items.length}` : null;
+      last = sortable
+        ? `${sortable.containerId}:${sortable.index + 1}:${sortable.items.length}`
+        : null;
       return pickedUp(nameOf(active));
     },
     onDragOver: ({ active, over }) => {

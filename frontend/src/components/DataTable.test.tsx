@@ -1,9 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
 import { formatMoney } from "../lib/money";
 import { renderWithProviders } from "../test/render";
-import { DataTable, textSort } from "./DataTable";
+import { DataTable, orderSort, textSort } from "./DataTable";
 import { EmptyState } from "./EmptyState";
 
 interface Person {
@@ -21,14 +22,30 @@ const people: Person[] = Array.from({ length: 30 }, (_, index) => ({
 }));
 people[28].name = "Zed Quigley";
 
-const columns: ColumnDef<Person, any>[] = [
+const columns: ColumnDef<Person, unknown>[] = [
   { id: "name", accessorKey: "name", header: "Name", sortingFn: textSort },
-  { id: "city", accessorFn: (row) => row.city ?? undefined, header: "City", sortingFn: textSort, cell: (c) => c.row.original.city ?? "" },
-  { id: "value", accessorKey: "value", header: "Value", meta: { numeric: true }, cell: (c) => formatMoney(c.row.original.value) },
+  {
+    id: "city",
+    accessorFn: (row) => row.city ?? undefined,
+    header: "City",
+    sortingFn: textSort,
+    cell: (c) => c.row.original.city ?? "",
+  },
+  {
+    id: "value",
+    accessorKey: "value",
+    header: "Value",
+    meta: { numeric: true },
+    cell: (c) => formatMoney(c.row.original.value),
+  },
 ];
 
-function renderTable(route = "/", rows = people) {
-  return renderWithProviders(
+function renderTable(
+  route = "/",
+  rows = people,
+  handlers = { onEdit: vi.fn(), onDelete: vi.fn() },
+) {
+  renderWithProviders(
     <DataTable
       label="People"
       rows={rows}
@@ -37,12 +54,12 @@ function renderTable(route = "/", rows = people) {
       noun={{ singular: "person", plural: "people" }}
       defaultSort={{ id: "name", desc: false }}
       rowName={(row) => row.name}
-      onEdit={() => {}}
-      onDelete={() => {}}
+      {...handlers}
       empty={<EmptyState message="No people yet." />}
     />,
     { route },
   );
+  return handlers;
 }
 
 function names() {
@@ -73,7 +90,10 @@ test("search matches any part of a searched column, ignoring case, beyond the cu
 test("clicking a heading sorts, clicking again reverses, and empty values go last", async () => {
   renderTable();
   const cityHeading = screen.getByRole("columnheader", { name: /City/ });
-  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "ascending");
+  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
   expect(cityHeading).toHaveAttribute("aria-sort", "none");
 
   await userEvent.selectOptions(screen.getByLabelText("Rows per page"), "50");
@@ -94,7 +114,10 @@ test("clicking a heading sorts, clicking again reverses, and empty values go las
 test("money sorts by value", async () => {
   renderTable("/?size=50");
   await userEvent.click(screen.getByRole("button", { name: /Value/ }));
-  const values = screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[2].textContent);
+  const values = screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell")[2].textContent);
   expect(values[0]).toBe("$0");
   expect(values.at(-1)).toBe("$6,000");
 });
@@ -105,6 +128,11 @@ test("the count line and page sizes", async () => {
   expect(names()).toHaveLength(25);
   await userEvent.click(screen.getByRole("button", { name: /Next/ }));
   expect(screen.getByText("Showing 26–30 of 30")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Next/ })).toBeDisabled();
+  await userEvent.click(screen.getByRole("button", { name: "Previous" }));
+  expect(screen.getByText("Showing 1–25 of 30")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await userEvent.click(screen.getByRole("button", { name: /Next/ }));
   await userEvent.selectOptions(screen.getByLabelText("Rows per page"), "100");
   expect(screen.getByText("Showing 1–30 of 30")).toBeInTheDocument();
   expect(screen.getByLabelText("Rows per page")).toHaveDisplayValue("100");
@@ -113,7 +141,10 @@ test("the count line and page sizes", async () => {
 test("search, sort and page size are read from and written to the address", async () => {
   renderTable("/?q=person&sort=value&dir=desc&size=50");
   expect(screen.getByRole("searchbox")).toHaveValue("person");
-  expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute("aria-sort", "descending");
+  expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
   expect(screen.getByLabelText("Rows per page")).toHaveDisplayValue("50");
 
   await userEvent.clear(screen.getByRole("searchbox"));
@@ -139,11 +170,79 @@ test("no rows at all shows the empty state", () => {
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
 });
 
-test("each row has a menu with Edit and Delete", async () => {
-  renderTable();
+test("each row has a menu with Edit and Delete for that row", async () => {
+  const { onEdit, onDelete } = renderTable();
   await userEvent.click(screen.getByRole("button", { name: "Actions for Person 01" }));
-  expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeInTheDocument();
-  expect(screen.getByRole("menuitem", { name: "Delete" })).toBeInTheDocument();
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  expect(onEdit).toHaveBeenCalledWith(people[0]);
+  await userEvent.click(screen.getByRole("button", { name: "Actions for Person 02" }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  expect(onDelete).toHaveBeenCalledWith(people[1]);
+});
+
+interface Task {
+  id: number;
+  name: string;
+  size: string;
+  note: string;
+}
+
+const tasks: Task[] = [
+  { id: 1, name: "Paint", size: "large", note: "Two coats" },
+  { id: 2, name: "Dust", size: "small", note: "Shelves" },
+  { id: 3, name: "Sweep", size: "medium", note: "Hall" },
+];
+
+const taskColumns: ColumnDef<Task, unknown>[] = [
+  { id: "name", accessorKey: "name", header: "Name", sortingFn: textSort },
+  {
+    id: "size",
+    accessorKey: "size",
+    header: "Size",
+    sortingFn: orderSort(["small", "medium", "large"]),
+  },
+  { id: "note", accessorKey: "note", header: "Note", enableSorting: false },
+];
+
+function renderTasks(filter?: (task: Task) => boolean) {
+  renderWithProviders(
+    <DataTable
+      label="Tasks"
+      rows={tasks}
+      columns={taskColumns}
+      searchText={(row) => row.name}
+      noun={{ singular: "task", plural: "tasks" }}
+      defaultSort={{ id: "size", desc: false }}
+      filter={filter}
+      rowName={(row) => row.name}
+      onEdit={() => {}}
+      onDelete={() => {}}
+      empty={<EmptyState message="No tasks yet." />}
+    />,
+  );
+}
+
+test("a column can sort by a fixed order rather than A to Z", () => {
+  renderTasks();
+  expect(names()).toEqual(["Dust", "Sweep", "Paint"]);
+});
+
+test("a column that can't be sorted has a plain heading", () => {
+  renderTasks();
+  const note = screen.getByRole("columnheader", { name: "Note" });
+  expect(note).not.toHaveAttribute("aria-sort");
+  expect(within(note).queryByRole("button")).not.toBeInTheDocument();
+});
+
+test("filters from the address leave out the rows they don't match", () => {
+  renderTasks((task) => task.size !== "small");
+  expect(names()).toEqual(["Sweep", "Paint"]);
+});
+
+test("filters that match nothing say so, with no search to clear", () => {
+  renderTasks(() => false);
+  expect(screen.getByText("No tasks match these filters.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Clear search" })).not.toBeInTheDocument();
 });
 
 test("fast typing in the search box keeps every character, and the address follows", async () => {

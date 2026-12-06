@@ -23,7 +23,14 @@ STAGE_LABELS = {
     "won": "Won",
     "lost": "Lost",
 }
-USUAL_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+USUAL_PROBABILITY = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 STATUS_LABELS = {"lead": "Lead", "qualified": "Qualified", "customer": "Customer"}
 
 BOARD_WINDOW_DAYS = 90
@@ -92,7 +99,9 @@ def board_cutoff(today: date) -> date:
 # --- Rules that write -----------------------------------------------------------
 
 
-def _write_activity(conn: Connection, kind: str, description: str, *, contact_id=None, deal_id=None) -> None:
+def _write_activity(
+    conn: Connection, kind: str, description: str, *, contact_id=None, deal_id=None
+) -> None:
     now = clock.now()
     conn.execute(
         insert(activities).values(
@@ -114,7 +123,9 @@ def change_status(conn: Connection, contact_id: int, new_status: str) -> bool:
 
     Returns True if the status changed.
     """
-    old_status = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).scalar_one()
+    old_status = conn.execute(
+        select(contacts.c.status).where(contacts.c.id == contact_id)
+    ).scalar_one()
     if old_status == new_status:
         return False
     conn.execute(
@@ -133,7 +144,9 @@ def change_status(conn: Connection, contact_id: int, new_status: str) -> bool:
 
 def make_customer_if_won(conn: Connection, deal_id: int) -> None:
     """RULE-6: a won deal makes its main contact a customer."""
-    contact_id = conn.execute(select(deals.c.main_contact_id).where(deals.c.id == deal_id)).scalar_one()
+    contact_id = conn.execute(
+        select(deals.c.main_contact_id).where(deals.c.id == deal_id)
+    ).scalar_one()
     if contact_id is not None:
         change_status(conn, contact_id, "customer")
 
@@ -187,9 +200,13 @@ def board_order():
     return (deals.c.board_position, deals.c.id)
 
 
-def _column_ids(conn: Connection, stage: str, today: date, exclude: int | None = None) -> tuple[list[int], list[int]]:
+def _column_ids(
+    conn: Connection, stage: str, today: date, exclude: int | None = None
+) -> tuple[list[int], list[int]]:
     """The ids in a column in board order, split into (visible, hidden)."""
-    query = select(deals.c.id, deals.c.closed_at).where(deals.c.stage == stage).order_by(*board_order())
+    query = (
+        select(deals.c.id, deals.c.closed_at).where(deals.c.stage == stage).order_by(*board_order())
+    )
     if exclude is not None:
         query = query.where(deals.c.id != exclude)
     cutoff = board_cutoff(today)
@@ -245,4 +262,3 @@ def follow_up_conditions(today: date):
         activities.c.follow_up_date <= today + timedelta(days=FOLLOW_UP_WINDOW_DAYS),
     )
     return overdue, upcoming
-

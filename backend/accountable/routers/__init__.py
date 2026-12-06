@@ -1,9 +1,9 @@
 """API routers, one per area, all mounted under /api."""
 
-from typing import Annotated, NoReturn
+from typing import Annotated, Any, NoReturn
 
 from fastapi import Depends, HTTPException
-from sqlalchemy import Connection, select
+from sqlalchemy import Connection, Table, insert, select
 
 from accountable import db
 from accountable.db import get_conn
@@ -15,6 +15,11 @@ Conn = Annotated[Connection, Depends(get_conn, scope="function")]
 
 def not_found() -> NoReturn:
     raise HTTPException(status_code=404, detail="Not found")
+
+
+def insert_row(conn: Connection, table: Table, **values: Any) -> int:
+    """Insert one row and return its new id."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
 
 
 def _exists(conn: Connection, table, record_id: int) -> bool:

@@ -12,7 +12,10 @@ export function Funnel({ rows }: { rows: FunnelRow[] }) {
   return (
     <Panel title="Sales funnel">
       {empty ? (
-        <EmptyState compact message="No deals yet. The funnel fills in as deals move through the stages." />
+        <EmptyState
+          compact
+          message="No deals yet. The funnel fills in as deals move through the stages."
+        />
       ) : (
         <>
           <ol className={styles.funnel}>
@@ -31,7 +34,10 @@ export function Funnel({ rows }: { rows: FunnelRow[] }) {
                     </span>
                   </div>
                   <div className={styles.track} aria-hidden>
-                    <div className={styles.bar} style={{ width: `${(row.share ?? 0) * 100}%`, background: info.fill }} />
+                    <div
+                      className={styles.bar}
+                      style={{ width: `${(row.share ?? 0) * 100}%`, background: info.fill }}
+                    />
                   </div>
                 </li>
               );

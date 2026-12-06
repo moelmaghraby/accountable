@@ -8,7 +8,15 @@ export function usePageTitle(title: string) {
 }
 
 /** The title on the page, a one-line description and the page's main action. */
-export function PageHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  action,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className={styles.header}>
       <div>
