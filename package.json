@@ -18,11 +18,13 @@
     "seed": "node scripts/seed.mjs",
     "check": "node scripts/check.mjs",
     "check:quick": "node scripts/check.mjs --quick",
-    "format": "node scripts/format.mjs"
+    "format": "node scripts/format.mjs",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
-    "@types/node": "^24.0.0"
+    "@types/node": "^24.0.0",
+    "lefthook": "^2.3.1"
   }
 }

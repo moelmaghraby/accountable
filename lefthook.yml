@@ -1,0 +1,44 @@
+# Git hooks, installed by `npm install` (https://lefthook.dev/configuration/).
+# pre-commit formats the staged files, then runs lint, type checks and gitleaks.
+# The tests are left to `npm run check`, to keep commits quick.
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true # format first; skip the checks if formatting fails
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            root: frontend/
+            glob: "**/*"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: "backend/**/*.py"
+            run: uv run --frozen ruff format {staged_files}
+            stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            root: frontend/
+            glob: "**/*.{ts,tsx}"
+            run: npx eslint {staged_files}
+          - name: ruff check
+            glob: "backend/**/*.py"
+            run: uv run --frozen ruff check {staged_files}
+          - name: tsc (frontend)
+            glob: "frontend/**/*.{ts,tsx,json}"
+            run: npm run typecheck --workspace frontend
+          - name: tsc (end-to-end tests)
+            glob: ["e2e/**/*.ts", "playwright.config.ts", "tsconfig.json"]
+            run: npx tsc --noEmit -p tsconfig.json
+          - name: ty
+            glob: ["backend/**/*.py", "pyproject.toml"]
+            run: uv run --frozen ty check
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --redact --no-banner .
