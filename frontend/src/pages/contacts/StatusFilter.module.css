@@ -24,8 +24,8 @@
 }
 
 .option[data-state="checked"] {
-  background: var(--midnight);
-  color: #ffffff;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .count {

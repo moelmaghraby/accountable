@@ -11,8 +11,8 @@
   height: 32px;
   padding: 0 4px 0 14px;
   border-radius: var(--radius-pill);
-  background: var(--midnight);
-  color: #ffffff;
+  background: var(--strong);
+  color: var(--on-strong);
   font-weight: 500;
 }
 
@@ -24,10 +24,6 @@
   height: 24px;
   border: none;
   border-radius: 50%;
-  background: rgb(255 255 255 / 16%);
-  color: #ffffff;
-}
-
-.chip button:focus-visible {
-  outline-color: var(--sea-green);
+  background: var(--wash-on-strong);
+  color: var(--on-strong);
 }

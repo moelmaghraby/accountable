@@ -9,14 +9,14 @@
   gap: var(--space-2);
   height: 36px;
   padding: 0 var(--space-4);
-  border: 1px solid #8fa4ab;
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-pill);
   background: var(--panel);
   font-weight: 500;
 }
 
 .kind[data-state="checked"] {
-  border-color: var(--midnight);
-  background: var(--midnight);
-  color: #ffffff;
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--on-strong);
 }

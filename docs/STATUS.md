@@ -2,7 +2,9 @@
 
 ## Where we are
 
-The MVP is built and committed on the `mvp` branch. All nine phases of `docs/changes/mvp/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm test` passes: the two type checks, 101 Vitest tests, 175 pytest tests and 58 Playwright tests.
+The MVP is built and committed on the `mvp` branch. All nine phases of `docs/changes/mvp/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in.
+
+Dark mode is built on the `dark-mode` branch, following all five phases of `docs/changes/dark-mode/plan.md`. It hasn't been reviewed yet. `npm run check` passes: the two type checks, 399 Vitest tests (99% line coverage), 175 pytest tests and 78 Playwright tests, including the speed checks.
 
 ## How to run it
 
@@ -22,6 +24,21 @@ The data lives in `data/accountable.db`, which git ignores.
 - The frontend (`frontend/src/`): React with Vite. It has the dashboard, the pipeline board with drag and drop by mouse and keyboard, the three tables, the three record pages, and the forms, timelines and follow-ups.
 - The tests: unit tests next to the code they test, and end-to-end tests in `e2e/`. The plan's Proof section is covered, including the accessibility, keyboard, empty-state and speed tests.
 - The docs were reorganized for future changes: each change has its own folder, `docs/changes/<branch name>/`, and `docs/spec.md` now describes the whole product as built. The review's small gaps against the spec (no message after a board move, forms accepting cents, the win-rate note's wording, the contact page's "New deal" button, and "View as table" only on the two monthly charts) are now written into the spec as the product's behavior.
+
+## Dark mode (dark-mode branch)
+
+- **The mode button** at the right of the top bar, on every page, switches the whole app at once and keeps the choice in `localStorage` under `accountable-mode` (MODE-1, MODE-2). `src/lib/mode.ts` reads, saves and applies it; an inline script in `index.html` applies a saved dark mode before anything loads, so a dark page doesn't flash light.
+- **Every color is a token** in `src/styles/tokens.css`, with the light values on `:root` and the dark values on `:root[data-mode="dark"]`. No CSS module or component has a color of its own any more. Charts re-read the tokens when the mode changes, and Sonner's messages take theirs through the `<Toaster>` style prop.
+- **Light mode is unchanged.** `e2e/light-colors.spec.ts` was written and run before any color changed, and records the computed colors of 61 parts (page, panels, ink, buttons, badges, the board, menus, dialogs, chart marks, tooltips and a message). It passes unchanged.
+- **The proof:** `e2e/mode.spec.ts` covers the toggle, remembering, defaults, no flash, blocked storage, keeping what's on screen, the dark colors, the unchanged Midnight panels and charts redrawing. `e2e/accessibility.spec.ts` runs axe on every page and on the dialog and table in both modes, plus an open menu, both chart tooltips and a message in dark mode. Axe found nothing in dark mode, so no token needed changing.
+- **Screenshots** at 1440 × 900 with the sample data: `docs/changes/dark-mode/dashboard-light.png`, `dashboard-dark.png`, `pipeline-light.png` and `pipeline-dark.png`.
+- **Checked in Chrome, through Playwright screenshots, on 6 December 2026:** every page in dark mode, the row menu, the form dialog with errors, the record picker, the stage list, the activity dialog, both chart tooltips, the white revenue table, a message, a card mid-drag, and the focus rings in the Midnight panel, on a raised menu and on the stage chip. Every end-to-end test fails on any console error or warning, in both modes. The plan's by-hand pass, a person using the app end to end in both modes, hasn't been done yet (see Next).
+- **Where the build differs from the plan:**
+  - `useTokens` adds `white` only, not `raised`: the chart tooltips are HTML, so they use the token in CSS. It keeps the tokens in state and reads them again when the mode changes, because a memo keyed on the mode is flagged by the React Hooks lint rule.
+  - Each stage has a `fillTone` (`light`, `dark` or `strong`) that picks the "+" wash on its column heading, in place of the string comparison in `Column.tsx`.
+  - The focus ring inside `--strong` fills is a `.strong-fill` class in `global.css`, which the stage chip uses, like `.midnight` for the Midnight panel.
+  - The record picker's search box now has a transparent background. It was the browser's default white, which looks the same in light mode but would have turned the browser's dark grey in dark mode.
+  - `e2e/colors.ts` holds the two helpers the color tests share: `readStyle` and `firstDoneFollowUpDeal`.
 
 ## Checked by hand
 
@@ -94,6 +111,7 @@ The review against `docs/REVIEW.md` found one Important bug, which is fixed, and
 
 ## Next
 
+- Dark mode: use the app end to end in both modes in Chrome with the console open, as the plan's by-hand check asks: switch on each page, drag a card, open each dialog, menu and picker, trigger a save and an error message, hover both charts, tab through the focus rings, and reload a dark page to watch for a flash. Then review the branch against `docs/REVIEW.md`.
 - Possible bug found while writing tests, not yet checked in a browser: a click on a deal card straight after a pointer drag may open the deal page with a full page load, because dnd-kit stops the click before React's handler can cancel it (`DealCard.tsx`).
 
 - From the review, still open:

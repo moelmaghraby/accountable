@@ -34,3 +34,20 @@ test("shows nothing while the pointer is off the chart or over no month", () => 
   rerender(<ChartTooltip active payload={[]} />);
   expect(container).toBeEmptyDOMElement();
 });
+
+test("inside the Midnight panel it's the white tooltip on a light surface", () => {
+  render(<ChartTooltip active onMidnight payload={[{ payload: point() }]} />);
+  const tooltip = screen.getByText("December 2026").parentElement;
+  expect(tooltip).toHaveClass("tooltipOnMidnight", "light-surface");
+  expect(tooltip).toHaveTextContent("3 deals won");
+  expect(tooltip).toHaveTextContent("$12,500");
+});
+
+test("elsewhere it's the raised tooltip, which follows the mode", () => {
+  render(<ChartTooltip active payload={[{ payload: point() }]} />);
+  const tooltip = screen.getByText("December 2026").parentElement;
+  expect(tooltip).toHaveClass("tooltipRaised");
+  expect(tooltip).not.toHaveClass("light-surface");
+  expect(tooltip).toHaveTextContent("3 deals won");
+  expect(tooltip).toHaveTextContent("$12,500");
+});

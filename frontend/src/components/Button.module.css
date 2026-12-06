@@ -30,15 +30,15 @@
 
 .primary {
   background: var(--sea-green);
-  color: var(--ink);
+  color: var(--midnight);
 }
 
 .primary:hover:not(:disabled) {
-  background: #05c793;
+  background: var(--sea-green-hover);
 }
 
 .secondary {
-  background: var(--panel);
+  background: var(--raised);
   color: var(--ink);
   box-shadow: var(--shadow-panel);
 }
@@ -67,10 +67,10 @@
 }
 
 .destructive {
-  background: var(--raspberry-ink);
-  color: #ffffff;
+  background: var(--raspberry-fill);
+  color: var(--white);
 }
 
 .destructive:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: #c01039;
+  background: var(--raspberry-fill-hover);
 }

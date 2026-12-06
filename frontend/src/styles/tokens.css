@@ -1,14 +1,26 @@
-/* Design tokens from docs/spec.md section 6. Every color, size and radius has one source here. */
+/* Design tokens from docs/spec.md section 6. Every color, size and radius has one source here.
+   Each color is a role, not a value: the light values are on :root and the dark values on
+   :root[data-mode="dark"], so components never pick a color for one mode. */
 :root {
+  color-scheme: light;
+
   /* Surfaces and ink */
   --page: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff;
   --ink: #073b4c;
   --ink-muted: #52707a;
   --line: #dce5e8;
+  --field-border: #8fa4ab;
+
+  /* The strongest neutral fill (current section, chosen filter, Won) and what sits on it */
+  --strong: #073b4c;
+  --on-strong: #ffffff;
+  --focus-on-strong: #06d6a0;
 
   /* Brand colors, with darker shades for text (-ink) and fine marks (-mark) */
   --sea-green: #06d6a0;
+  --sea-green-hover: #05c793;
   --sea-green-ink: #047f5f;
   --sea-green-mark: #049f77;
   --marigold: #ffc145;
@@ -19,9 +31,15 @@
   --coral-mark: #f3592a;
   --cerulean: #118ab2;
   --cerulean-ink: #0f789b;
+  --cerulean-fill: #0f789b;
   --raspberry: #ef476f;
   --raspberry-ink: #d91342;
+  --raspberry-fill: #d91342;
+  --raspberry-fill-hover: #c01039;
+
+  /* The same in both modes: the Midnight panel and what sits on it (decision 13) */
   --midnight: #073b4c;
+  --white: #ffffff;
   --sea-mist: #cdd8db;
   --mist-08: rgb(205 216 219 / 8%);
   --mist-14: rgb(205 216 219 / 14%);
@@ -33,7 +51,26 @@
   --tint-coral: #fef6f3;
   --tint-cerulean: #ecf6f9;
   --tint-raspberry: #fef0f3;
-  --tint-midnight: #ebf0f1;
+  --tint-strong: #ebf0f1;
+
+  /* Save and error messages: Sonner's own light colors (decision 18) */
+  --toast-bg: #ffffff;
+  --toast-border: #ededed;
+  --toast-text: #171717;
+
+  /* The board: a column dragged over, the gap where a card will land, the note box */
+  --wash-column-over: rgb(7 59 76 / 4%);
+  --wash-drop-gap: rgb(7 59 76 / 8%);
+  --wash-note: rgb(255 255 255 / 55%);
+
+  /* Round buttons on a fill: Midnight on the light fills, white on the dark ones, and on
+     --strong whichever suits it in this mode */
+  --wash-on-light: rgb(7 59 76 / 12%);
+  --wash-on-light-hover: rgb(7 59 76 / 20%);
+  --wash-on-dark: rgb(255 255 255 / 16%);
+  --wash-on-dark-hover: rgb(255 255 255 / 26%);
+  --wash-on-strong: rgb(255 255 255 / 16%);
+  --wash-on-strong-hover: rgb(255 255 255 / 26%);
 
   /* Type */
   --font-sans: "Instrument Sans", system-ui, sans-serif;
@@ -72,4 +109,64 @@
   --shadow-hover: 0 2px 4px rgb(7 59 76 / 8%), 0 8px 24px rgb(7 59 76 / 10%);
   --shadow-lift: 0 12px 32px rgb(7 59 76 / 22%), 0 4px 8px rgb(7 59 76 / 10%);
   --overlay: rgb(7 59 76 / 40%);
+}
+
+/* Dark mode (MODE-3): a deep teal page with black panels and Sea Mist ink, as docs/BRAND.md
+   sets out. Tokens not listed here are the same in both modes. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --raised: #073b4c;
+  --ink: #cdd8db;
+  --ink-muted: #8fa4ab;
+  --line: #1e3d48;
+  --field-border: #6a8790;
+
+  --strong: #cdd8db;
+  --on-strong: #073b4c;
+  --focus-on-strong: #073b4c;
+
+  /* Lighter -ink shades for text, and the brand colors themselves for marks (decision 15) */
+  --sea-green-ink: #3de0b4;
+  --sea-green-mark: #06d6a0;
+  --marigold-ink: #ffd27a;
+  --marigold-mark: #ffc145;
+  --coral-ink: #f9a68c;
+  --coral-mark: #f78c6b;
+  --cerulean-ink: #5cbddf;
+  --raspberry-ink: #f58ba3;
+
+  /* Each brand color mixed with black at 16% */
+  --tint-sea-green: #01221a;
+  --tint-marigold: #291f0b;
+  --tint-coral: #281611;
+  --tint-cerulean: #03161c;
+  --tint-raspberry: #260b12;
+  --tint-strong: #212323;
+
+  --toast-bg: #000000;
+  --toast-border: #1e3d48;
+  --toast-text: #cdd8db;
+
+  --wash-column-over: rgb(205 216 219 / 4%);
+  --wash-drop-gap: rgb(205 216 219 / 8%);
+  --wash-note: rgb(0 0 0 / 40%);
+  --wash-on-strong: rgb(7 59 76 / 12%);
+  --wash-on-strong-hover: rgb(7 59 76 / 20%);
+
+  /* Black shadows at higher opacity, so they still show on the dark page */
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 30%);
+  --shadow-hover: 0 2px 4px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 40%);
+  --shadow-lift: 0 12px 32px rgb(0 0 0 / 60%), 0 4px 8px rgb(0 0 0 / 40%);
+  --overlay: rgb(7 59 76 / 70%);
+}
+
+/* The white islands inside the Midnight panel (its chart tooltip and "View as table") keep
+   light-mode ink in both modes (decision 13). */
+.light-surface {
+  --ink: #073b4c;
+  --ink-muted: #52707a;
+  --line: #dce5e8;
 }

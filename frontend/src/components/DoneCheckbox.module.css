@@ -19,7 +19,7 @@
   border: 1.5px solid var(--ink-muted);
   border-radius: 5px;
   background: var(--panel);
-  color: #ffffff;
+  color: var(--panel);
 }
 
 .checkbox[data-state="checked"] {

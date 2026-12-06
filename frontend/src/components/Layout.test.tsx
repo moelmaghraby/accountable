@@ -9,6 +9,7 @@ function renderAt(path: string) {
         <Route element={<Layout />}>
           <Route path="/" element={<p>Dashboard content</p>} />
           <Route path="/deals/*" element={<p>Deals content</p>} />
+          <Route path="*" element={<p>Not found</p>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -39,3 +40,14 @@ test("the page's content sits in main, which the skip link targets", () => {
   expect(main).toHaveAttribute("id", "main");
   expect(main).toHaveTextContent("Dashboard content");
 });
+
+test.each(["/", "/deals/7", "/no/such/page"])(
+  "on %s the top bar ends with the mode button, after the sections",
+  (path) => {
+    renderAt(path);
+    const topBar = screen.getByRole("banner");
+    const nav = within(topBar).getByRole("navigation", { name: "Sections" });
+    const modeButton = within(topBar).getByRole("button", { name: "Dark mode" });
+    expect(nav.compareDocumentPosition(modeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+);

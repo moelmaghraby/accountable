@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { deal } from "../../test/factories";
 import { renderWithProviders } from "../../test/render";
-import type { Stage } from "../../lib/stages";
+import { STAGE_INFO, STAGES, type Stage } from "../../lib/stages";
 import { Column } from "./Column";
 
 function renderColumn(
@@ -34,6 +34,25 @@ test('"+" has its label and adds a deal at that stage', async () => {
   const onAdd = renderColumn("proposal");
   await userEvent.click(screen.getByRole("button", { name: "Add deal to Proposal" }));
   expect(onAdd).toHaveBeenCalledWith("proposal");
+});
+
+test.each(STAGES)('the %s heading has its labelled "+" button', (stage) => {
+  renderColumn(stage);
+  expect(
+    screen.getByRole("button", { name: `Add deal to ${STAGE_INFO[stage].label}` }),
+  ).toBeInTheDocument();
+});
+
+test.each([
+  ["new", "addOnLight"],
+  ["qualified", "addOnLight"],
+  ["proposal", "addOnLight"],
+  ["negotiation", "addOnDark"],
+  ["won", "addOnStrong"],
+  ["lost", "addOnDark"],
+] as const)('the %s "+" takes the wash for its fill, the mode-aware one on Won', (stage, wash) => {
+  renderColumn(stage);
+  expect(screen.getByRole("button", { name: /^Add deal to/ })).toHaveClass(wash);
 });
 
 test("an empty column says so, with Add deal", async () => {

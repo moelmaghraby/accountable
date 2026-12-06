@@ -81,6 +81,11 @@ button {
   outline-color: var(--sea-green);
 }
 
+/* Inside a --strong fill, such as the stage chip, the ring is the color that shows on it. */
+.strong-fill :focus-visible {
+  outline-color: var(--focus-on-strong);
+}
+
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

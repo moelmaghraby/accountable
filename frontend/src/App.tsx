@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import { makeQueryClient } from "./api/queries";
@@ -32,6 +32,14 @@ export function AppRoutes() {
   );
 }
 
+// Sonner injects its own colors; its style prop wins over them, so messages follow the
+// toast tokens in both modes (decision 18).
+const TOAST_COLORS = {
+  "--normal-bg": "var(--toast-bg)",
+  "--normal-border": "var(--toast-border)",
+  "--normal-text": "var(--toast-text)",
+} as CSSProperties;
+
 export function App() {
   const [queryClient] = useState(makeQueryClient);
   return (
@@ -39,7 +47,7 @@ export function App() {
       <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>
-      <Toaster position="bottom-right" closeButton={false} duration={4000} />
+      <Toaster position="bottom-right" closeButton={false} duration={4000} style={TOAST_COLORS} />
     </QueryClientProvider>
   );
 }

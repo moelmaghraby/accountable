@@ -5,8 +5,8 @@
   z-index: 100;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-button);
-  background: var(--midnight);
-  color: #ffffff;
+  background: var(--strong);
+  color: var(--on-strong);
   font-weight: 600;
   transform: translateY(-200%);
 }
@@ -37,8 +37,13 @@
 }
 
 .brand,
-.spacer {
+.end {
   flex: 1;
+}
+
+.end {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .brand {
@@ -88,8 +93,8 @@
 
 .current,
 .current:hover {
-  background: var(--midnight);
-  color: #ffffff;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .main:focus {

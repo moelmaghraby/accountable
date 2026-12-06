@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import styles from "./Layout.module.css";
+import { ModeButton } from "./ModeButton";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", end: true },
@@ -10,7 +11,7 @@ const SECTIONS = [
   { to: "/organizations", label: "Organizations", end: false },
 ];
 
-/** The skip link, the top bar with the five sections (APP-1), and the main content. */
+/** The skip link, the top bar (APP-1) with the mode button (MODE-1), and the main content. */
 export function Layout() {
   return (
     <>
@@ -42,7 +43,9 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <div className={styles.spacer} />
+          <div className={styles.end}>
+            <ModeButton />
+          </div>
         </header>
         <main id="main" tabIndex={-1} className={styles.main}>
           <Outlet />

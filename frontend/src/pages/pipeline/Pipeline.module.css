@@ -12,7 +12,7 @@
 .title {
   font-size: var(--text-h1);
   font-weight: 600;
-  color: #ffffff;
+  color: var(--white);
 }
 
 .hint {
@@ -52,7 +52,7 @@
   margin: 2px 0 0;
   font-size: 24px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--white);
 }
 
 .tile dd.highlight {
@@ -77,7 +77,7 @@
 }
 
 .columnOver {
-  background: rgb(7 59 76 / 4%);
+  background: var(--wash-column-over);
 }
 
 .pill {
@@ -112,20 +112,31 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgb(7 59 76 / 12%);
   color: inherit;
 }
 
-.addDark {
-  background: rgb(255 255 255 / 16%);
+.addOnLight {
+  background: var(--wash-on-light);
 }
 
-.add:hover {
-  background: rgb(7 59 76 / 20%);
+.addOnLight:hover {
+  background: var(--wash-on-light-hover);
 }
 
-.addDark:hover {
-  background: rgb(255 255 255 / 26%);
+.addOnDark {
+  background: var(--wash-on-dark);
+}
+
+.addOnDark:hover {
+  background: var(--wash-on-dark-hover);
+}
+
+.addOnStrong {
+  background: var(--wash-on-strong);
+}
+
+.addOnStrong:hover {
+  background: var(--wash-on-strong-hover);
 }
 
 .columnTotals {
@@ -169,7 +180,7 @@
 
 /* Where the held card will land */
 .placeholder {
-  background: rgb(7 59 76 / 8%);
+  background: var(--wash-drop-gap);
   box-shadow: none;
 }
 
@@ -280,7 +291,7 @@
   min-width: 180px;
   padding: var(--space-1);
   border-radius: var(--radius-card);
-  background: var(--panel);
+  background: var(--raised);
   box-shadow: var(--shadow-lift);
 }
 
@@ -322,7 +333,7 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-card);
-  background: rgb(255 255 255 / 55%);
+  background: var(--wash-note);
   color: var(--ink-muted);
   font-size: var(--text-label);
 }

@@ -23,8 +23,8 @@
   height: 20px;
   padding: 0 8px;
   border-radius: var(--radius-pill);
-  background: var(--raspberry-ink);
-  color: #ffffff;
+  background: var(--raspberry-fill);
+  color: var(--white);
   font-size: var(--text-small);
   font-weight: 600;
   white-space: nowrap;
@@ -46,6 +46,6 @@
 }
 
 .alert {
-  background: var(--raspberry-ink);
-  color: #ffffff;
+  background: var(--raspberry-fill);
+  color: var(--white);
 }

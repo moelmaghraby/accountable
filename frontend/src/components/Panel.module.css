@@ -27,7 +27,7 @@
 
 .midnight {
   background: var(--midnight);
-  color: #ffffff;
+  color: var(--white);
   border-radius: var(--radius-panel);
   padding: var(--midnight-padding);
   min-width: 0;

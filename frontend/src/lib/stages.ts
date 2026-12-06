@@ -12,7 +12,7 @@ interface Colors {
   fill: string;
   /** Text on the fill. */
   onFill: string;
-  /** Text and small icons in this color on white. */
+  /** Text and small icons in this color on a panel. */
   ink: string;
   /** Badge background. */
   tint: string;
@@ -20,21 +20,29 @@ interface Colors {
   mark: string;
 }
 
+/**
+ * Whether a stage fill is light (Midnight text), dark (white text) or --strong, which is dark
+ * in light mode and light in dark mode. Round buttons on the fill take a wash to match.
+ */
+export type FillTone = "light" | "dark" | "strong";
+
 export interface StageInfo extends Colors {
   label: string;
   probability: number;
   open: boolean;
+  fillTone: FillTone;
 }
 
-// Decision 2: the open stages take Sea Green, Marigold, Coral and Cerulean; Won is Midnight
-// and Lost Raspberry. Small white text on Cerulean and Raspberry uses their darker shades.
+// Decision 2: the open stages take Sea Green, Marigold, Coral and Cerulean; Won is the
+// strongest neutral and Lost Raspberry. Small white text sits on the -fill shades.
 export const STAGE_INFO: Record<Stage, StageInfo> = {
   new: {
     label: "New",
     probability: 10,
     open: true,
+    fillTone: "light",
     fill: "var(--sea-green)",
-    onFill: "var(--ink)",
+    onFill: "var(--midnight)",
     ink: "var(--sea-green-ink)",
     tint: "var(--tint-sea-green)",
     mark: "var(--sea-green-mark)",
@@ -43,8 +51,9 @@ export const STAGE_INFO: Record<Stage, StageInfo> = {
     label: "Qualified",
     probability: 25,
     open: true,
+    fillTone: "light",
     fill: "var(--marigold)",
-    onFill: "var(--ink)",
+    onFill: "var(--midnight)",
     ink: "var(--marigold-ink)",
     tint: "var(--tint-marigold)",
     mark: "var(--marigold-mark)",
@@ -53,8 +62,9 @@ export const STAGE_INFO: Record<Stage, StageInfo> = {
     label: "Proposal",
     probability: 50,
     open: true,
+    fillTone: "light",
     fill: "var(--coral)",
-    onFill: "var(--ink)",
+    onFill: "var(--midnight)",
     ink: "var(--coral-ink)",
     tint: "var(--tint-coral)",
     mark: "var(--coral-mark)",
@@ -63,8 +73,9 @@ export const STAGE_INFO: Record<Stage, StageInfo> = {
     label: "Negotiation",
     probability: 75,
     open: true,
-    fill: "var(--cerulean-ink)",
-    onFill: "#ffffff",
+    fillTone: "dark",
+    fill: "var(--cerulean-fill)",
+    onFill: "var(--white)",
     ink: "var(--cerulean-ink)",
     tint: "var(--tint-cerulean)",
     mark: "var(--cerulean)",
@@ -73,18 +84,20 @@ export const STAGE_INFO: Record<Stage, StageInfo> = {
     label: "Won",
     probability: 100,
     open: false,
-    fill: "var(--midnight)",
-    onFill: "#ffffff",
+    fillTone: "strong",
+    fill: "var(--strong)",
+    onFill: "var(--on-strong)",
     ink: "var(--ink)",
-    tint: "var(--tint-midnight)",
-    mark: "var(--midnight)",
+    tint: "var(--tint-strong)",
+    mark: "var(--strong)",
   },
   lost: {
     label: "Lost",
     probability: 0,
     open: false,
-    fill: "var(--raspberry-ink)",
-    onFill: "#ffffff",
+    fillTone: "dark",
+    fill: "var(--raspberry-fill)",
+    onFill: "var(--white)",
     ink: "var(--raspberry-ink)",
     tint: "var(--tint-raspberry)",
     mark: "var(--raspberry)",
@@ -103,7 +116,7 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
     label: "Lead",
     plural: "Leads",
     fill: "var(--coral)",
-    onFill: "var(--ink)",
+    onFill: "var(--midnight)",
     ink: "var(--coral-ink)",
     tint: "var(--tint-coral)",
     mark: "var(--coral-mark)",
@@ -112,7 +125,7 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
     label: "Qualified",
     plural: "Qualified",
     fill: "var(--marigold)",
-    onFill: "var(--ink)",
+    onFill: "var(--midnight)",
     ink: "var(--marigold-ink)",
     tint: "var(--tint-marigold)",
     mark: "var(--marigold-mark)",
@@ -121,7 +134,7 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
     label: "Customer",
     plural: "Customers",
     fill: "var(--sea-green)",
-    onFill: "var(--ink)",
+    onFill: "var(--midnight)",
     ink: "var(--sea-green-ink)",
     tint: "var(--tint-sea-green)",
     mark: "var(--sea-green-mark)",

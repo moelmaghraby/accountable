@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import type { Deal, Totals } from "../../api/types";
 import { Button } from "../../components/Button";
 import { formatMoney } from "../../lib/money";
-import { STAGE_INFO, type Stage } from "../../lib/stages";
+import { STAGE_INFO, type FillTone, type Stage } from "../../lib/stages";
 import type { ColumnData } from "./announcements";
 import { DealCard } from "./DealCard";
 import styles from "./Pipeline.module.css";
@@ -19,6 +19,12 @@ export const columnId = (stage: Stage) => `column-${stage}`;
  * about eight cards at a time. Positions still count every card in the column.
  */
 export const BATCH = 20;
+
+const ADD_WASH: Record<FillTone, string> = {
+  light: styles.addOnLight,
+  dark: styles.addOnDark,
+  strong: styles.addOnStrong,
+};
 
 const EMPTY: Partial<Record<Stage, string>> = {
   won: "No deals won in the last 90 days.",
@@ -53,7 +59,6 @@ function ColumnView({ stage, totals, cards, onAdd }: ColumnProps) {
   const data: ColumnData = { type: "column", stage, ids };
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage), data });
   const headingId = `column-heading-${stage}`;
-  const dark = info.onFill !== "var(--ink)";
   const [limit, setLimit] = useState(BATCH);
   const listRef = useRef<HTMLUListElement>(null);
   const moreRef = useRef<HTMLLIElement>(null);
@@ -91,7 +96,7 @@ function ColumnView({ stage, totals, cards, onAdd }: ColumnProps) {
         </h2>
         <button
           type="button"
-          className={dark ? `${styles.add} ${styles.addDark}` : styles.add}
+          className={`${styles.add} ${ADD_WASH[info.fillTone]}`}
           aria-label={`Add deal to ${info.label}`}
           onClick={() => onAdd(stage)}
         >

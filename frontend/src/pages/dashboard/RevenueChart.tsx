@@ -47,7 +47,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
         </div>
       </header>
       {asTable ? (
-        <div className={styles.revenueTable}>
+        <div className={`${styles.revenueTable} light-surface`}>
           <ChartTable months={months} caption="Revenue won and deals won by month" />
         </div>
       ) : (
@@ -80,7 +80,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                     y={Number(props.y) + 14}
                     textAnchor="middle"
                     fontSize={12}
-                    fill={props.index === points.length - 1 ? "#ffffff" : tokens["sea-mist"]}
+                    fill={props.index === points.length - 1 ? tokens.white : tokens["sea-mist"]}
                     fontWeight={props.index === points.length - 1 ? 600 : 400}
                   >
                     {props.payload.value}
@@ -100,7 +100,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                 }}
               />
               <Tooltip
-                content={<ChartTooltip />}
+                content={<ChartTooltip onMidnight />}
                 cursor={{ stroke: tokens["mist-14"], strokeWidth: 2 }}
                 isAnimationActive={false}
               />
@@ -146,7 +146,12 @@ export function RevenueChart({ months }: { months: Month[] }) {
                     tokens={tokens}
                   />
                 )}
-                activeDot={{ r: 7, fill: tokens["sea-green"], stroke: "#ffffff", strokeWidth: 2 }}
+                activeDot={{
+                  r: 7,
+                  fill: tokens["sea-green"],
+                  stroke: tokens.white,
+                  strokeWidth: 2,
+                }}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -178,7 +183,14 @@ function RevenueDot({
   return (
     <g>
       {payload.current ? (
-        <circle cx={cx} cy={cy} r={6} fill={tokens["sea-green"]} stroke="#ffffff" strokeWidth={2} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={6}
+          fill={tokens["sea-green"]}
+          stroke={tokens.white}
+          strokeWidth={2}
+        />
       ) : (
         <circle
           cx={cx}

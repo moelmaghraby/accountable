@@ -37,7 +37,7 @@
   min-width: 180px;
   padding: var(--space-1);
   border-radius: var(--radius-card);
-  background: var(--panel);
+  background: var(--raised);
   box-shadow: var(--shadow-lift);
 }
 

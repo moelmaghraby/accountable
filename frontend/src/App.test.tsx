@@ -1,5 +1,6 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { toast } from "sonner";
 import { vi } from "vitest";
 import { App } from "./App";
 
@@ -56,4 +57,16 @@ test("choosing a section opens its page", async () => {
   await userEvent.click(within(sections).getByRole("link", { name: "Organizations" }));
   expect(window.location.pathname).toBe("/organizations");
   await waitFor(() => expect(document.title).toBe("Organizations · Accountable"));
+});
+
+test("save and error messages take their colors from the toast tokens", async () => {
+  renderAppAt("/no/such/page");
+  act(() => {
+    toast.success("Saved");
+  });
+  const message = await screen.findByText("Saved");
+  const toaster = message.closest<HTMLElement>("[data-sonner-toaster]");
+  expect(toaster?.style.getPropertyValue("--normal-bg")).toBe("var(--toast-bg)");
+  expect(toaster?.style.getPropertyValue("--normal-border")).toBe("var(--toast-border)");
+  expect(toaster?.style.getPropertyValue("--normal-text")).toBe("var(--toast-text)");
 });

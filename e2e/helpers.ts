@@ -126,3 +126,10 @@ export function expected(cards: Array<{ value_cents: number; probability: number
 export function liveRegion(page: Page) {
   return page.locator('[id^="DndLiveRegion"]');
 }
+
+// --- Light and dark mode -----------------------------------------------------------
+
+/** Start every page load in this test in `mode`, as if it had been chosen earlier (MODE-2). */
+export async function startInMode(page: Page, mode: "light" | "dark") {
+  await page.addInitScript((saved) => localStorage.setItem("accountable-mode", saved), mode);
+}
