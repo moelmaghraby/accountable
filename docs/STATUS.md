@@ -4,7 +4,7 @@
 
 The MVP is built and committed on the `mvp` branch. All nine phases of `docs/changes/mvp/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in.
 
-Dark mode is built on the `dark-mode` branch, following all five phases of `docs/changes/dark-mode/plan.md`. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm run check` passes: the two type checks, 394 Vitest tests (99% line coverage), 175 pytest tests and 82 Playwright tests, including the speed checks.
+Dark mode is built on the `dark-mode` branch, following all five phases of `docs/changes/dark-mode/plan.md`. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm run check` passes: the two type checks, 394 Vitest tests (99% line coverage), 175 pytest tests and 83 Playwright tests, including the speed checks.
 
 ## How to run it
 
@@ -27,9 +27,9 @@ The data lives in `data/accountable.db`, which git ignores.
 
 ## Dark mode (dark-mode branch)
 
-- **The mode button** at the right of the top bar, on every page, switches the whole app at once and keeps the choice in `localStorage` under `accountable-mode` (MODE-1, MODE-2). `src/lib/mode.ts` reads, saves and applies it; an inline script in `index.html` applies a saved dark mode before anything loads, so a dark page doesn't flash light.
+- **The mode button** at the right of the top bar, on every page, switches the whole app at once and keeps the choice in `localStorage` under `accountable-mode` (MODE-1, MODE-2). An inline script in `index.html` reads the saved mode and applies it before anything loads, so a dark page doesn't flash light; `src/lib/mode.ts` saves and changes it after that.
 - **Every color is a token** in `src/styles/tokens.css`, with the light values on `:root` and the dark values on `:root[data-mode="dark"]`. No CSS module or component has a color of its own any more. Charts re-read the tokens when the mode changes, and Sonner's messages take theirs through the `<Toaster>` style prop.
-- **Light mode is unchanged.** `e2e/light-colors.spec.ts` was written and run before any color changed, and records the computed colors of 61 parts (page, panels, ink, buttons, badges, the board, menus, dialogs, chart marks, tooltips and a message). It passes unchanged.
+- **Light mode is unchanged, apart from the focus rings inside solid fills** (spec decision 19, from the review). `e2e/light-colors.spec.ts` records the computed colors of 61 parts (page, panels, ink, buttons, badges, the board, menus, dialogs, chart marks, tooltips and a message), and passes against `main`'s code and this branch alike.
 - **The proof:** `e2e/mode.spec.ts` covers the toggle, remembering, defaults, no flash, blocked storage, keeping what's on screen, the dark colors, the unchanged Midnight panels and charts redrawing. `e2e/accessibility.spec.ts` runs axe on every page and on the dialog and table in both modes, plus an open menu, both chart tooltips and a message in dark mode. Axe found nothing in dark mode, so no token needed changing.
 - **Screenshots** at 1440 × 900 with the sample data: `docs/changes/dark-mode/dashboard-light.png`, `dashboard-dark.png`, `pipeline-light.png` and `pipeline-dark.png`.
 - **Checked in Chrome, through Playwright screenshots, on 6 December 2026:** every page in dark mode, the row menu, the form dialog with errors, the record picker, the stage list, the activity dialog, both chart tooltips, the white revenue table, a message, a card mid-drag, and the focus rings in the Midnight panel, on a raised menu and on the stage chip. Every end-to-end test fails on any console error or warning, in both modes. The plan's by-hand pass, a person using the app end to end in both modes, hasn't been done yet (see Next).
@@ -38,14 +38,14 @@ The data lives in `data/accountable.db`, which git ignores.
   - Each stage has a `fillTone` (`light`, `dark` or `strong`) that picks the "+" wash on its column heading, in place of the string comparison in `Column.tsx`.
   - The focus ring inside solid fills is a `.solid-fill` class in `global.css`, which the board's column headings and the stage chip use, like `.midnight` for the Midnight panel (see the review below).
   - The record picker's search box now has a transparent background. It was the browser's default white, which looks the same in light mode but would have turned the browser's dark grey in dark mode.
-  - `e2e/colors.ts` holds the two helpers the color tests share: `readStyle` and `firstDoneFollowUpDeal`.
+  - `e2e/colors.ts` holds the helpers the color tests share: `readStyle`, `contrast` and `firstDoneFollowUpDeal`.
 
 ### Review of the dark-mode branch
 
 The review against `docs/REVIEW.md` found one Important bug. It's fixed, along with two older bugs it turned up and one piece of dead code:
 
-- **Important, fixed:** in dark mode, the focus ring on Won's "+" was Cerulean on Sea Mist, 2.7:1, below 3:1. The ring sits on the heading pill, not the page. The same was already true in both modes for the other five pills (1.3 to 2.5:1). Now a ring inside a solid fill takes the fill's text color (`.solid-fill`, spec decision 19), so every "+" and the stage chip's × are 5.0:1 or more. The person agreed to this light-mode change. A new test in `e2e/keyboard.spec.ts` focuses each "+" and the chip's × in both modes and checks the ring against the fill.
-- **Older bug, fixed:** with no wins, the revenue chart's "View as table" showed its message in Sea Mist on the white box (1.5:1), because a `.midnight` rule beat the light-surface scope. That rule is gone, so the message is `--ink-muted` (5.3:1). A new test in `e2e/empty-states.spec.ts` checks it in both modes.
+- **Important, fixed:** in dark mode, the focus ring on Won's "+" was Cerulean on Sea Mist, 2.7:1, below 3:1. The ring sits on the heading pill, not the page. The same was already true in both modes for the other five pills (1.3 to 2.5:1). Now a ring inside a solid fill takes the fill's text color (`.solid-fill`, spec decision 19), so every "+" and the stage chip's × are 5.0:1 or more. The person agreed to this light-mode change. `e2e/keyboard.spec.ts` now checks the contrast of every focus ring it tabs to, in both modes, against what's behind it, and separately each "+" and the chip's ×.
+- **Older bug, fixed:** with no wins, the revenue chart's "View as table" showed its message in Sea Mist on the white box (1.5:1), because a `.midnight` rule beat the light-surface scope. That rule is gone, so the message is `--ink-muted` (5.3:1). `e2e/empty-states.spec.ts` now runs axe on the empty pages, charts and chart tables in both modes.
 - **Dead code, removed:** `readSavedMode()` in `src/lib/mode.ts` was only called by its tests. `index.html` is the only place that reads the saved mode.
 - **Checked, not changed:** `e2e/light-colors.spec.ts` went in with the color changes rather than in a commit of its own, as the plan asked. So it was run against `main`'s code in a separate worktree, where all 7 tests pass: the recorded values really are the colors from before dark mode.
 
@@ -120,7 +120,7 @@ The review against `docs/REVIEW.md` found one Important bug, which is fixed, and
 
 ## Next
 
-- Dark mode: use the app end to end in both modes in Chrome with the console open, as the plan's by-hand check asks: switch on each page, drag a card, open each dialog, menu and picker, trigger a save and an error message, hover both charts, tab through the focus rings, and reload a dark page to watch for a flash. Then review the branch against `docs/REVIEW.md`.
+- Dark mode, for the person before the merge: use the app end to end in both modes in Chrome with the console open, as the plan's by-hand check asks: switch on each page, drag a card, open each dialog, menu and picker, trigger a save and an error message, hover both charts, tab through the focus rings, and reload a dark page to watch for a flash.
 - Possible bug found while writing tests, not yet checked in a browser: a click on a deal card straight after a pointer drag may open the deal page with a full page load, because dnd-kit stops the click before React's handler can cancel it (`DealCard.tsx`).
 
 - From the review, still open:

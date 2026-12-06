@@ -91,61 +91,76 @@ test("a dialog keeps focus inside, and gives it back to its button on close", as
   await expect(opener).toBeFocused();
 });
 
-test("every focused element shows a visible ring", async ({ page }) => {
-  const deals = await api<Array<{ id: number }>>("/deals");
-  for (const address of ["/", "/deals", `/deals/${deals[0].id}`, "/pipeline"]) {
-    await page.goto(address);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.locator("body").focus();
-    for (let i = 0; i < 25; i++) {
-      await page.keyboard.press("Tab");
-      const ring = await page.evaluate(() => {
-        const node = document.activeElement as HTMLElement | null;
-        if (!node || node === document.body) return { ok: true, what: "body" };
-        const style = getComputedStyle(node);
-        const width = parseFloat(style.outlineWidth);
-        return {
-          ok: style.outlineStyle !== "none" && width >= 2,
-          what: `${node.tagName} ${node.getAttribute("aria-label") ?? node.textContent?.slice(0, 30)}`,
-        };
-      });
-      expect(ring.ok, `no focus ring on ${ring.what} at ${address}`).toBe(true);
-    }
+/**
+ * Runs in the page: whether `node` shows its focus ring, the ring's color, and the color behind
+ * the ring, which is its ancestors' backgrounds laid over each other from the nearest opaque one.
+ */
+function readRing(node: Element) {
+  const style = getComputedStyle(node);
+  const layers: number[][] = [];
+  for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    const [r, g, b, alpha = 1] = (getComputedStyle(ancestor).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+    if (alpha > 0) layers.unshift([r, g, b, alpha]);
+    if (alpha === 1) break;
   }
-});
+  const behind = layers.reduce(
+    (under, [r, g, b, alpha]) => [r, g, b].map((channel, i) => channel * alpha + under[i] * (1 - alpha)),
+    [255, 255, 255],
+  );
+  return {
+    what: `${node.tagName} ${node.getAttribute("aria-label") ?? node.textContent?.slice(0, 30)}`,
+    shown: node.matches(":focus-visible") && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,
+    ring: style.outlineColor,
+    behind: `rgb(${behind.map(Math.round).join(", ")})`,
+  };
+}
 
-/** Focus `target` from the keyboard, and read its ring against the fill it sits on, its parent. */
-async function ringOnFill(page: Page, target: Locator) {
+// Axe can't see focus rings, so this checks each one stands out from what's behind it (A11Y-1).
+for (const mode of ["light", "dark"] as const) {
+  test(`every focused element shows a ring that stands out by 3:1, in ${mode} mode`, async ({ page }) => {
+    await startInMode(page, mode);
+    const deals = await api<Array<{ id: number }>>("/deals");
+    for (const address of ["/", "/deals", `/deals/${deals[0].id}`, "/pipeline"]) {
+      await page.goto(address);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.locator("body").focus();
+      for (let i = 0; i < 25; i++) {
+        await page.keyboard.press("Tab");
+        if (await page.evaluate(() => document.activeElement === document.body)) continue;
+        const { what, shown, ring, behind } = await page.locator(":focus").evaluate(readRing);
+        expect(shown, `no focus ring on ${what} at ${address}`).toBe(true);
+        expect(contrast(ring, behind), `${what} at ${address}: ring ${ring} on ${behind}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+}
+
+/** Focus `target` from the keyboard, so it shows its ring, and read the ring. */
+async function focusAndReadRing(page: Page, target: Locator) {
   await target.focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
-  return target.evaluate((node) => ({
-    focusVisible: node.matches(":focus-visible"),
-    ring: getComputedStyle(node).outlineColor,
-    fill: getComputedStyle(node.parentElement!).backgroundColor,
-  }));
+  return target.evaluate(readRing);
 }
 
 // The "+" on each board heading and the x on the stage chip sit inside a solid fill, so their
-// ring is drawn on that fill and has to stand out from it (A11Y-1, A11Y-3).
+// ring is drawn on that fill. They're further down the tab order than the test above reaches.
 for (const mode of ["light", "dark"] as const) {
   test(`a ring inside a solid fill stands out from the fill by 3:1, in ${mode} mode`, async ({ page }) => {
     await startInMode(page, mode);
     await page.goto("/pipeline");
     const adds = page.getByRole("button", { name: /^Add deal to / });
     await expect(adds).toHaveCount(6);
-    const targets = await adds.all();
-    for (const add of targets) {
-      const { focusVisible, ring, fill } = await ringOnFill(page, add);
-      const name = await add.getAttribute("aria-label");
-      expect(focusVisible, `${name} shows its ring`).toBe(true);
-      expect(contrast(ring, fill), `${name}: ring ${ring} on ${fill}`).toBeGreaterThanOrEqual(3);
+    for (const target of await adds.all()) {
+      const { what, shown, ring, behind } = await focusAndReadRing(page, target);
+      expect(shown, `${what} shows its ring`).toBe(true);
+      expect(contrast(ring, behind), `${what}: ring ${ring} on ${behind}`).toBeGreaterThanOrEqual(3);
     }
 
     await page.goto("/deals?stage=won");
     const clear = page.getByRole("button", { name: "Clear the stage filter" });
-    const { focusVisible, ring, fill } = await ringOnFill(page, clear);
-    expect(focusVisible).toBe(true);
-    expect(contrast(ring, fill), `stage chip: ring ${ring} on ${fill}`).toBeGreaterThanOrEqual(3);
+    const { shown, ring, behind } = await focusAndReadRing(page, clear);
+    expect(shown).toBe(true);
+    expect(contrast(ring, behind), `stage chip: ring ${ring} on ${behind}`).toBeGreaterThanOrEqual(3);
   });
 }

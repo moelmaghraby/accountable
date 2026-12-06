@@ -1,6 +1,5 @@
 import { expect, test } from "./fixtures";
-import { contrast, readStyle } from "./colors";
-import { api, column, reseed, startInMode } from "./helpers";
+import { api, column, expectNoAxeViolations, reseed, startInMode } from "./helpers";
 
 test.beforeAll(async () => {
   reseed();
@@ -55,17 +54,21 @@ test("the dashboard's panels and charts", async ({ page }) => {
   await expect(page.locator("dl > div", { hasText: "Win rate" }).locator("dd").first()).toHaveText("–");
 });
 
-// Inside the Midnight panel, the revenue table is a white box with light-mode ink (decision 13).
+// The other accessibility checks run on the sample data, so these states need their own (A11Y-3).
 for (const mode of ["light", "dark"] as const) {
-  test(`with no wins, the revenue table's message is readable, in ${mode} mode`, async ({ page }) => {
+  test(`no WCAG 2 AA violations in the empty pages, charts and chart tables, in ${mode} mode`, async ({ page }) => {
     await startInMode(page, mode);
-    await page.goto("/");
-    await page.getByRole("region", { name: "Revenue won" }).getByRole("button", { name: "View as table" }).click();
-    const message = page.getByRole("region", { name: "Revenue won" }).getByText("No deals won in the last 12 months.");
-    await expect(message).toBeVisible();
-    const { color } = await readStyle(message, "color");
-    const box = (await readStyle(message.locator(".."), "background-color"))["background-color"];
-    expect(contrast(color, box), `${color} on ${box}`).toBeGreaterThanOrEqual(4.5);
+    for (const address of ["/pipeline", "/deals", "/contacts", "/organizations", "/"]) {
+      await page.goto(address);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expectNoAxeViolations(page);
+    }
+    for (const chart of ["Revenue won", "Deals won by month"]) {
+      await page.getByRole("region", { name: chart }).getByRole("button", { name: "View as table" }).click();
+    }
+    await expect(page.getByText("No deals won in the last 12 months.")).toHaveCount(2);
+    await expectNoAxeViolations(page);
   });
 }
 

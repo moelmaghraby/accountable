@@ -19,6 +19,8 @@ Run `npm run check` when you finish a piece of work, and fix what it finds until
 
 Don't weaken a rule to make a check pass (no disable comments, ignores, `any` or lowered thresholds). If a rule doesn't suit this project, ask first.
 
+Axe only sees the states the end-to-end tests open, and can't see focus rings, which `e2e/keyboard.spec.ts` checks. When a change adds a screen state (empty, error, a mode) or a focusable control deep in a page, add it to those checks.
+
 ## Changes
 
 Each change has its own folder, `docs/changes/<branch name>/`, named after its git branch. For example, the MVP was built on the `mvp` branch, so its folder is `docs/changes/mvp/`. The folder holds:
@@ -38,7 +40,7 @@ Each change goes through six stages on its branch:
 
 - **Plan:** write `intent.md` in the change's folder, and settle anything unclear with the person.
 - **Design:** update `docs/spec.md` so it describes the product with the change in it. That diff is the design.
-- **Build:** write `plan.md` (Files that change, Order of work, Risks and Proof), then implement it in that order, with the tests in Proof.
-- **Test:** run `npm run check` until it passes, and check the intent's success criteria.
+- **Build:** write `plan.md` (Files that change, Order of work, Risks and Proof), then implement it in that order, with the tests in Proof. The person makes the commits. When a step needs the person, such as a commit, a check by hand or a decision, stop there and ask. Don't go past it and note it afterwards.
+- **Test:** run `npm run check` until it passes, and check the intent's success criteria. Then ask the person to use the change by hand, as the Testing section of `docs/spec.md` asks, before Deploy.
 - **Deploy:** in a fresh session, review the branch against `main` with `docs/REVIEW.md` and fix the Important findings. Then follow `docs/IMPROVE.md`, push to `fork`, fix anything CI finds, and merge into `main`.
 - **Maintain:** use the app, and add ideas and bugs to `docs/STATUS.md`.

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -132,4 +133,15 @@ export function liveRegion(page: Page) {
 /** Start every page load in this test in `mode`, as if it had been chosen earlier (MODE-2). */
 export async function startInMode(page: Page, mode: "light" | "dark") {
   await page.addInitScript((saved) => localStorage.setItem("accountable-mode", saved), mode);
+}
+
+// --- Accessibility -----------------------------------------------------------------
+
+const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Axe finds no WCAG 2 AA violations on the page as it is now (A11Y-3). */
+export async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze();
+  const summary = results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
+  expect(summary).toEqual([]);
 }
