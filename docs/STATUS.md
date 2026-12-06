@@ -6,7 +6,7 @@ The MVP is built and committed on the `mvp` branch. All nine phases of `docs/cha
 
 ## How to run it
 
-You need **Node 24 or later** and **[uv](https://docs.astral.sh/uv/)**. Nothing else: uv installs Python and the backend's packages itself. In this repo, run `nvm use` first, because nvm's default here is still Node 22.
+You need **Node 24 or later** and **[uv](https://docs.astral.sh/uv/)**. Nothing else: uv installs Python and the backend's packages itself. `.nvmrc` asks for Node 24, which is also nvm's default on this Mac.
 
 - **Start:** `npm run dev`, then open `http://localhost:5173`. The first run installs the npm packages, Python and the Python packages, and creates the database with the sample data. Later runs skip what's already there. Ctrl+C stops everything.
 - **Test:** `npm test` runs the type checks, Vitest, pytest and Playwright, and stops at the first failure. `npm run test:unit` skips Playwright; `npm run test:e2e` runs only Playwright. The tests use their own ports (8100 and 5273) and their own database in `e2e/.tmp/`, so they never touch your data and can run while `npm run dev` is running.

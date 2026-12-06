@@ -31,3 +31,14 @@ Read only the current change's folder, the one named after the branch you're on.
 When a change is finished, `docs/spec.md` describes the product with that change in it, updated in the same branch.
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Stages
+
+Each change goes through six stages on its branch:
+
+- **Plan:** write `intent.md` in the change's folder, and settle anything unclear with the person.
+- **Design:** update `docs/spec.md` so it describes the product with the change in it. That diff is the design.
+- **Build:** write `plan.md` (Files that change, Order of work, Risks and Proof), then implement it in that order, with the tests in Proof.
+- **Test:** run `npm run check` until it passes, and check the intent's success criteria.
+- **Deploy:** in a fresh session, review the branch against `main` with `docs/REVIEW.md` and fix the Important findings. Then follow `docs/IMPROVE.md`, push to `fork`, fix anything CI finds, and merge into `main`.
+- **Maintain:** use the app, and add ideas and bugs to `docs/STATUS.md`.
