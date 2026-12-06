@@ -125,7 +125,7 @@ The backend enforces every rule, so the result is the same whichever screen made
 - **MODE-1** The top bar, on every page including "Not found", has a mode button at the right. In light mode it reads "Dark mode" with a moon icon; in dark mode it reads "Light mode" with a sun icon. Pressing it, by click or keyboard, switches the whole app at once, without a reload, keeping what's on screen (search, sort, page, scroll position) and leaving focus on the button.
 - **MODE-2** Light mode is the default. The choice is kept in this browser, in `localStorage` under `accountable-mode` (`light` or `dark`), not in the database, so another browser starts in light mode. The saved mode is applied before the page first draws, so a dark page never flashes light on load or refresh. A missing or unknown value means light. If the browser can't store the choice, the button still switches the mode for the visit. The device's own dark mode setting is ignored (decision 17).
 - **MODE-3** Everything follows the mode: every section and record page, the top bar, tables, the board, forms, dialogs, menus, pickers, charts and their tooltips, save and error messages, empty states and the "Not found" page. The browser's own controls (date inputs, scrollbars) follow it too, through `color-scheme`.
-- **MODE-4** Light mode looks exactly as it did before dark mode was added, apart from the mode button. Dark mode meets the same contrast rules (A11Y-3) and keeps every color in tokens ([Color](#color)).
+- **MODE-4** Light mode looks exactly as it did before dark mode was added, apart from the mode button and the focus ring inside solid fills (decision 19). Dark mode meets the same contrast rules (A11Y-3) and keeps every color in tokens ([Color](#color)).
 
 ### Tables (Organizations, Contacts, Deals)
 
@@ -409,7 +409,6 @@ Brand colors, with darker shades for text and fine marks so they meet AA on whit
 | `--field-border` | `#8FA4AB` | `#6A8790` | The 1px border of inputs, selects and pickers | 2.6, 2.4 | 5.5, 4.3, 3.2 |
 | `--strong` | Midnight `#073B4C` | Sea Mist `#CDD8DB` | The strongest neutral fill: the current section, the chosen filter or activity type, the stage chip, the skip link, and the Won stage (decision 16) | | |
 | `--on-strong` | `#FFFFFF` | Midnight `#073B4C` | Text and icons on `--strong` | 12.1 | 8.3 |
-| `--focus-on-strong` | Sea Green `#06D6A0` | Midnight `#073B4C` | Focus ring inside a `--strong` fill, such as the × on the stage chip | 6.4 | 8.3 |
 | `--sea-green` | `#06D6A0` | | Primary button fill (Midnight text, 6.4), New stage, large fills | | |
 | `--sea-green-hover` | `#05C793` | | Primary button hover | | |
 | `--sea-green-ink` | `#047F5F` | `#3DE0B4` | Sea Green text and small icons; ticked checkbox fill, with a `--panel` check (5.0 light, 12.5 dark) | 5.0, 4.5 | 12.5, 9.7, 7.2 |
@@ -488,7 +487,7 @@ Line height 1.5 for body text, 1.2 for headings. Sentence case for all titles, l
 
 ### Focus
 
-Every focusable element shows a 2px Cerulean ring with a 2px gap (`outline: 2px solid var(--cerulean); outline-offset: 2px`), on keyboard focus only (`:focus-visible`), in both modes. Cerulean against white is 4.0:1, above the 3:1 needed; in dark mode it's 5.3:1 against black, 4.1:1 against the page and 3.05:1 against the Midnight raised surface. Inside a Midnight panel the ring is Sea Green instead (6.4:1), because Cerulean is too close to Midnight there. Inside a `--strong` fill, such as the stage chip, the ring is `--focus-on-strong`.
+Every focusable element shows a 2px Cerulean ring with a 2px gap (`outline: 2px solid var(--cerulean); outline-offset: 2px`), on keyboard focus only (`:focus-visible`), in both modes. Cerulean against white is 4.0:1, above the 3:1 needed; in dark mode it's 5.3:1 against black, 4.1:1 against the page and 3.05:1 against the Midnight raised surface. Inside a Midnight panel the ring is Sea Green instead (6.4:1), because Cerulean is too close to Midnight there. Inside a solid fill, where the ring is drawn on the fill itself (the "+" on a board column heading, the × on the stage chip), the ring takes the fill's text color: Midnight on Sea Green, Marigold and Coral, white on Negotiation and Lost, and `--on-strong` on Won and the stage chip (decision 19).
 
 ### Components
 
@@ -557,3 +556,4 @@ Points that needed a choice, with the reason for each. The sections above alread
 16. **Won and selected states use the strongest neutral.** Midnight on black is 1.7:1, so a Midnight Won column, current section pill or chosen filter would disappear in dark mode. They use `--strong`, which is Midnight in light mode and Sea Mist in dark mode, with `--on-strong` text (8.3:1 in dark).
 17. **The mode is kept in the browser.** Accountable has one user on one computer, so `localStorage` is enough, needs no backend change and can be read before the page draws, so dark mode never flashes light. A choice saved in the database would follow the user to another browser, but it would need a new route and migration, and the page would draw before the choice arrived. The device's own dark mode setting isn't followed in this change, so light stays the default until the user picks dark.
 18. **Light-mode messages keep Sonner's colors.** Save and error messages have always used Sonner's own light colors, a neutral near-black on white rather than Midnight. To keep light mode exactly as it was, those values became the light message tokens. Dark mode uses black and Sea Mist from the brand.
+19. **A ring inside a solid fill takes the fill's text color.** The "+" buttons on the board's column headings and the × on the stage chip sit 4 to 6px inside their fill, so their ring is drawn on the fill, not the page. Cerulean is 1.3 to 2.5:1 on the stage fills in both modes, and 2.7:1 on Won's Sea Mist in dark mode, below the 3:1 a focus ring needs. The text on each fill already meets 4.5:1 against it, so the ring uses that color (`.solid-fill` in `global.css`). This changes those rings in light mode too, which the person agreed to during review.

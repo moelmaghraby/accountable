@@ -1,7 +1,7 @@
 /**
  * Light and dark mode (MODE-1, MODE-2). The mode lives on <html> as data-mode, where
- * tokens.css picks it up, and is kept in this browser's localStorage. index.html applies the
- * saved mode before the app loads; this module reads, saves and changes it afterwards.
+ * tokens.css picks it up, and is kept in this browser's localStorage. index.html reads the saved
+ * mode and applies it before the app loads; this module reads <html>, and saves and changes it.
  */
 
 import { useSyncExternalStore } from "react";
@@ -9,15 +9,6 @@ import { useSyncExternalStore } from "react";
 export type Mode = "light" | "dark";
 
 export const MODE_KEY = "accountable-mode";
-
-/** The saved mode. Missing, unknown or unreadable means light. */
-export function readSavedMode(): Mode {
-  try {
-    return localStorage.getItem(MODE_KEY) === "dark" ? "dark" : "light";
-  } catch {
-    return "light";
-  }
-}
 
 export function saveMode(mode: Mode) {
   try {

@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { vi } from "vitest";
-import { applyMode, MODE_KEY, readSavedMode, saveMode, useMode } from "./mode";
+import { applyMode, saveMode, useMode } from "./mode";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -8,30 +8,11 @@ afterEach(() => {
   applyMode("light");
 });
 
-function storageThrows(method: "getItem" | "setItem") {
-  vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+function storageCantBeWritten() {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("Storage is blocked", "SecurityError");
   });
 }
-
-test("no saved mode reads as light", () => {
-  expect(readSavedMode()).toBe("light");
-});
-
-test.each(["light", "dark"] as const)("a saved %s reads as itself", (mode) => {
-  localStorage.setItem(MODE_KEY, mode);
-  expect(readSavedMode()).toBe(mode);
-});
-
-test("an unknown saved value reads as light", () => {
-  localStorage.setItem(MODE_KEY, "blue");
-  expect(readSavedMode()).toBe("light");
-});
-
-test("storage that can't be read means light", () => {
-  storageThrows("getItem");
-  expect(readSavedMode()).toBe("light");
-});
 
 test("saving keeps the mode under accountable-mode", () => {
   saveMode("dark");
@@ -39,7 +20,7 @@ test("saving keeps the mode under accountable-mode", () => {
 });
 
 test("saving to storage that can't be written doesn't throw", () => {
-  storageThrows("setItem");
+  storageCantBeWritten();
   expect(() => saveMode("dark")).not.toThrow();
 });
 

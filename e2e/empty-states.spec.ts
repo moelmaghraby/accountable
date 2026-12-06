@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
-import { api, column, reseed } from "./helpers";
+import { contrast, readStyle } from "./colors";
+import { api, column, reseed, startInMode } from "./helpers";
 
 test.beforeAll(async () => {
   reseed();
@@ -53,6 +54,20 @@ test("the dashboard's panels and charts", async ({ page }) => {
   await expect(page.getByText("Nothing logged yet. Log a call, email or note on a contact or deal.")).toBeVisible();
   await expect(page.locator("dl > div", { hasText: "Win rate" }).locator("dd").first()).toHaveText("–");
 });
+
+// Inside the Midnight panel, the revenue table is a white box with light-mode ink (decision 13).
+for (const mode of ["light", "dark"] as const) {
+  test(`with no wins, the revenue table's message is readable, in ${mode} mode`, async ({ page }) => {
+    await startInMode(page, mode);
+    await page.goto("/");
+    await page.getByRole("region", { name: "Revenue won" }).getByRole("button", { name: "View as table" }).click();
+    const message = page.getByRole("region", { name: "Revenue won" }).getByText("No deals won in the last 12 months.");
+    await expect(message).toBeVisible();
+    const { color } = await readStyle(message, "color");
+    const box = (await readStyle(message.locator(".."), "background-color"))["background-color"];
+    expect(contrast(color, box), `${color} on ${box}`).toBeGreaterThanOrEqual(4.5);
+  });
+}
 
 test("a timeline, and a search with no matches", async ({ page }) => {
   const { id } = await api("/contacts", { method: "POST", body: { name: "Only Contact" } });

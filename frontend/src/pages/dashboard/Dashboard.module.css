@@ -161,10 +161,6 @@
   color: var(--ink-muted);
 }
 
-:global(.midnight) .chartEmptyText {
-  color: var(--sea-mist);
-}
-
 .tooltip {
   display: flex;
   flex-direction: column;

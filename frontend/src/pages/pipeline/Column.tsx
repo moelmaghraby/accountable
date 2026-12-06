@@ -84,7 +84,10 @@ function ColumnView({ stage, totals, cards, onAdd }: ColumnProps) {
       className={isOver ? `${styles.column} ${styles.columnOver}` : styles.column}
       aria-labelledby={headingId}
     >
-      <header className={styles.pill} style={{ background: info.fill, color: info.onFill }}>
+      <header
+        className={`${styles.pill} solid-fill`}
+        style={{ background: info.fill, color: info.onFill }}
+      >
         <h2 id={headingId} className={styles.pillName}>
           {info.label}
           <span

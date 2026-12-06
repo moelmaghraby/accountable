@@ -4,7 +4,7 @@
 
 The MVP is built and committed on the `mvp` branch. All nine phases of `docs/changes/mvp/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in.
 
-Dark mode is built on the `dark-mode` branch, following all five phases of `docs/changes/dark-mode/plan.md`. It hasn't been reviewed yet. `npm run check` passes: the two type checks, 399 Vitest tests (99% line coverage), 175 pytest tests and 78 Playwright tests, including the speed checks.
+Dark mode is built on the `dark-mode` branch, following all five phases of `docs/changes/dark-mode/plan.md`. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm run check` passes: the two type checks, 394 Vitest tests (99% line coverage), 175 pytest tests and 82 Playwright tests, including the speed checks.
 
 ## How to run it
 
@@ -36,9 +36,18 @@ The data lives in `data/accountable.db`, which git ignores.
 - **Where the build differs from the plan:**
   - `useTokens` adds `white` only, not `raised`: the chart tooltips are HTML, so they use the token in CSS. It keeps the tokens in state and reads them again when the mode changes, because a memo keyed on the mode is flagged by the React Hooks lint rule.
   - Each stage has a `fillTone` (`light`, `dark` or `strong`) that picks the "+" wash on its column heading, in place of the string comparison in `Column.tsx`.
-  - The focus ring inside `--strong` fills is a `.strong-fill` class in `global.css`, which the stage chip uses, like `.midnight` for the Midnight panel.
+  - The focus ring inside solid fills is a `.solid-fill` class in `global.css`, which the board's column headings and the stage chip use, like `.midnight` for the Midnight panel (see the review below).
   - The record picker's search box now has a transparent background. It was the browser's default white, which looks the same in light mode but would have turned the browser's dark grey in dark mode.
   - `e2e/colors.ts` holds the two helpers the color tests share: `readStyle` and `firstDoneFollowUpDeal`.
+
+### Review of the dark-mode branch
+
+The review against `docs/REVIEW.md` found one Important bug. It's fixed, along with two older bugs it turned up and one piece of dead code:
+
+- **Important, fixed:** in dark mode, the focus ring on Won's "+" was Cerulean on Sea Mist, 2.7:1, below 3:1. The ring sits on the heading pill, not the page. The same was already true in both modes for the other five pills (1.3 to 2.5:1). Now a ring inside a solid fill takes the fill's text color (`.solid-fill`, spec decision 19), so every "+" and the stage chip's × are 5.0:1 or more. The person agreed to this light-mode change. A new test in `e2e/keyboard.spec.ts` focuses each "+" and the chip's × in both modes and checks the ring against the fill.
+- **Older bug, fixed:** with no wins, the revenue chart's "View as table" showed its message in Sea Mist on the white box (1.5:1), because a `.midnight` rule beat the light-surface scope. That rule is gone, so the message is `--ink-muted` (5.3:1). A new test in `e2e/empty-states.spec.ts` checks it in both modes.
+- **Dead code, removed:** `readSavedMode()` in `src/lib/mode.ts` was only called by its tests. `index.html` is the only place that reads the saved mode.
+- **Checked, not changed:** `e2e/light-colors.spec.ts` went in with the color changes rather than in a commit of its own, as the plan asked. So it was run against `main`'s code in a separate worktree, where all 7 tests pass: the recorded values really are the colors from before dark mode.
 
 ## Checked by hand
 

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
     <!-- Apply the saved mode before anything draws, so a dark page never flashes light (MODE-2).
-         Only "dark" means dark; src/lib/mode.ts reads it the same way. -->
+         Only "dark" means dark: a missing, unknown or unreadable value leaves light. -->
     <script>
       try {
         if (localStorage.getItem("accountable-mode") === "dark") {

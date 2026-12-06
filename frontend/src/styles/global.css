@@ -81,9 +81,10 @@ button {
   outline-color: var(--sea-green);
 }
 
-/* Inside a --strong fill, such as the stage chip, the ring is the color that shows on it. */
-.strong-fill :focus-visible {
-  outline-color: var(--focus-on-strong);
+/* Inside a solid fill (a board heading, the stage chip) the ring is drawn on the fill, so it
+   takes the fill's text color, which already stands out from it. */
+.solid-fill :focus-visible {
+  outline-color: currentColor;
 }
 
 .mono {

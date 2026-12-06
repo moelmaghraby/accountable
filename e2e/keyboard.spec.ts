@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { api, expectToast, reseed, unique } from "./helpers";
+import { contrast } from "./colors";
+import { api, expectToast, reseed, startInMode, unique } from "./helpers";
 
 test.beforeAll(() => reseed());
 
@@ -112,3 +113,39 @@ test("every focused element shows a visible ring", async ({ page }) => {
     }
   }
 });
+
+/** Focus `target` from the keyboard, and read its ring against the fill it sits on, its parent. */
+async function ringOnFill(page: Page, target: Locator) {
+  await target.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  return target.evaluate((node) => ({
+    focusVisible: node.matches(":focus-visible"),
+    ring: getComputedStyle(node).outlineColor,
+    fill: getComputedStyle(node.parentElement!).backgroundColor,
+  }));
+}
+
+// The "+" on each board heading and the x on the stage chip sit inside a solid fill, so their
+// ring is drawn on that fill and has to stand out from it (A11Y-1, A11Y-3).
+for (const mode of ["light", "dark"] as const) {
+  test(`a ring inside a solid fill stands out from the fill by 3:1, in ${mode} mode`, async ({ page }) => {
+    await startInMode(page, mode);
+    await page.goto("/pipeline");
+    const adds = page.getByRole("button", { name: /^Add deal to / });
+    await expect(adds).toHaveCount(6);
+    const targets = await adds.all();
+    for (const add of targets) {
+      const { focusVisible, ring, fill } = await ringOnFill(page, add);
+      const name = await add.getAttribute("aria-label");
+      expect(focusVisible, `${name} shows its ring`).toBe(true);
+      expect(contrast(ring, fill), `${name}: ring ${ring} on ${fill}`).toBeGreaterThanOrEqual(3);
+    }
+
+    await page.goto("/deals?stage=won");
+    const clear = page.getByRole("button", { name: "Clear the stage filter" });
+    const { focusVisible, ring, fill } = await ringOnFill(page, clear);
+    expect(focusVisible).toBe(true);
+    expect(contrast(ring, fill), `stage chip: ring ${ring} on ${fill}`).toBeGreaterThanOrEqual(3);
+  });
+}

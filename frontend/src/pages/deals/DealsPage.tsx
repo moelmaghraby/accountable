@@ -140,7 +140,7 @@ export function DealsPage() {
             onDelete={onDelete}
             toolbar={
               stage && (
-                <span className={`${styles.chip} strong-fill`}>
+                <span className={`${styles.chip} solid-fill`}>
                   Stage: {STAGE_INFO[stage].label}
                   <button type="button" aria-label="Clear the stage filter" onClick={clearStage}>
                     <X size={14} aria-hidden />

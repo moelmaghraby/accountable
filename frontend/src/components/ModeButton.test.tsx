@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { applyMode, MODE_KEY, readSavedMode } from "../lib/mode";
+import { applyMode, MODE_KEY } from "../lib/mode";
 import { ModeButton } from "./ModeButton";
 
 afterEach(() => {
@@ -10,9 +10,10 @@ afterEach(() => {
   applyMode("light");
 });
 
-/** What index.html does before the app loads. */
-function loadSavedMode() {
-  applyMode(readSavedMode());
+/** What index.html does before the app loads when dark mode is saved. */
+function loadSavedDarkMode() {
+  localStorage.setItem(MODE_KEY, "dark");
+  applyMode("dark");
 }
 
 function icon(button: HTMLElement) {
@@ -26,8 +27,7 @@ test("in light mode it offers dark mode, with a moon", () => {
 });
 
 test("when dark mode is saved it offers light mode, with a sun", () => {
-  localStorage.setItem(MODE_KEY, "dark");
-  loadSavedMode();
+  loadSavedDarkMode();
   render(<ModeButton />);
   const button = screen.getByRole("button", { name: "Light mode" });
   expect(icon(button)).toContain("lucide-sun");

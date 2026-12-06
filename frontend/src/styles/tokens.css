@@ -16,7 +16,6 @@
   /* The strongest neutral fill (current section, chosen filter, Won) and what sits on it */
   --strong: #073b4c;
   --on-strong: #ffffff;
-  --focus-on-strong: #06d6a0;
 
   /* Brand colors, with darker shades for text (-ink) and fine marks (-mark) */
   --sea-green: #06d6a0;
@@ -126,7 +125,6 @@
 
   --strong: #cdd8db;
   --on-strong: #073b4c;
-  --focus-on-strong: #073b4c;
 
   /* Lighter -ink shades for text, and the brand colors themselves for marks (decision 15) */
   --sea-green-ink: #3de0b4;
