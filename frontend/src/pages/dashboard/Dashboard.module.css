@@ -1,0 +1,361 @@
+/* The Midnight panel */
+.midnight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-h1);
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.accent {
+  margin-top: var(--space-1);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--sea-mist);
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.today {
+  color: var(--sea-mist);
+  font-size: var(--text-label);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 20px;
+  border-radius: var(--radius-tile);
+  background: var(--mist-08);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tileLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label);
+  color: var(--sea-mist);
+}
+
+.tileFigure {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.tileFigure.highlight {
+  color: var(--sea-green);
+}
+
+.tileNote {
+  font-size: var(--text-label);
+  color: var(--sea-mist);
+}
+
+.tileNote b,
+.revenueTotal b {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Revenue chart */
+.revenue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.chartHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.revenueTitle {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.revenueTotal {
+  margin-top: 2px;
+  color: var(--sea-mist);
+}
+
+.chartActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-label);
+  color: var(--sea-mist);
+}
+
+.legendLine {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sea-green);
+}
+
+.chartArea {
+  position: relative;
+}
+
+.chartEmpty {
+  position: absolute;
+  inset: 0 0 24px 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #ffffff;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.chartEmptyLight {
+  inset: 0 0 24px 28px;
+  color: var(--ink-muted);
+}
+
+.chartEmptyText {
+  color: var(--ink-muted);
+}
+
+:global(.midnight) .chartEmptyText {
+  color: var(--sea-mist);
+}
+
+.tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+  font-size: var(--text-label);
+}
+
+.tooltipMonth {
+  font-weight: 600;
+}
+
+/* Tables behind "View as table" */
+.revenueTable {
+  padding: var(--space-4);
+  border-radius: var(--radius-tile);
+  background: #ffffff;
+}
+
+.chartTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-label);
+  color: var(--ink);
+}
+
+.chartTable th,
+.chartTable td {
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.chartTable thead th {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.chartTable tbody th {
+  font-weight: 500;
+}
+
+.chartTable .num {
+  text-align: right;
+}
+
+/* Rows of white panels */
+.rowTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.rowThree {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.bigFigure {
+  margin-bottom: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.bigFigure b {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Pipeline by stage */
+.blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blockItem {
+  flex: 1 1 0;
+  /* Wide enough for "Negotiation" and a six-figure value at 24px. */
+  min-width: 184px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 144px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-tile);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.block:hover {
+  color: inherit;
+  text-decoration: none;
+  filter: brightness(0.96);
+}
+
+.blockNote {
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+}
+
+/* Funnel */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.funnelHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 4px;
+  font-size: var(--text-label);
+}
+
+.stageName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.share {
+  color: var(--ink-muted);
+}
+
+.track {
+  display: flex;
+  justify-content: center;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--page);
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  border-radius: 8px;
+}
+
+.funnelNote {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: 8px;
+  background: var(--page);
+  font-size: var(--text-label);
+}
+
+/* Recent activity */
+.ago {
+  padding-top: 5px;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .rowThree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

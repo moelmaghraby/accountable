@@ -1,0 +1,28 @@
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.done label {
+  cursor: pointer;
+}
+
+.checkbox {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: 5px;
+  background: var(--panel);
+  color: #ffffff;
+}
+
+.checkbox[data-state="checked"] {
+  border-color: var(--sea-green-ink);
+  background: var(--sea-green-ink);
+}

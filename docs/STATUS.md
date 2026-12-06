@@ -2,20 +2,96 @@
 
 ## Where we are
 
-The build is planned. No code has been written yet, so there is nothing to run.
+The MVP is built and committed on the `mvp` branch. All nine phases of `docs/plan.md` are done. It was reviewed against `docs/REVIEW.md`, and the fixes below are in. `npm test` passes: the two type checks, 101 Vitest tests, 175 pytest tests and 58 Playwright tests.
+
+## How to run it
+
+You need **Node 24 or later** and **[uv](https://docs.astral.sh/uv/)**. Nothing else: uv installs Python and the backend's packages itself. In this repo, run `nvm use` first, because nvm's default here is still Node 22.
+
+- **Start:** `npm run dev`, then open `http://localhost:5173`. The first run installs the npm packages, Python and the Python packages, and creates the database with the sample data. Later runs skip what's already there. Ctrl+C stops everything.
+- **Test:** `npm test` runs the type checks, Vitest, pytest and Playwright, and stops at the first failure. `npm run test:unit` skips Playwright; `npm run test:e2e` runs only Playwright. The tests use their own ports (8100 and 5273) and their own database in `e2e/.tmp/`, so they never touch your data and can run while `npm run dev` is running.
+- **Reset the data:** `npm run seed` asks before it deletes everything and loads the sample data. `npm run seed -- --yes` skips the question. `npm run seed -- --large` loads the large set used for the speed checks.
+
+The data lives in `data/accountable.db`, which git ignores.
 
 ## Done
 
-- `docs/intent.md`: the MVP intent, refined through an interview. It now includes business rules (stage probabilities, closing and reopening deals, what deleting does to linked records, required fields), the sample data size, and quality bars for keyboard use, contrast, speed and empty states.
-- `docs/spec.md`: requirements and design for the MVP, written from the intent and the brand skill. It covers the records, business rules, numbered requirements for each section, the API, the libraries, the visual design and a table tracing each success criterion to its requirements. The concerns raised while writing it were agreed and are recorded as design decisions at the top, along with the chosen look, "Midnight hero", which its visual design section describes in full.
-- `docs/plan.md`: the build plan, with the files to write, nine phases of work, the risks with what to do about each, decisions where the spec is silent, and every unit and end-to-end test that proves the build. Every requirement ID in the spec is delivered by a phase and named by at least one test.
-- `.nvmrc`: pins Node 24, installed with nvm.
+- `docs/intent.md`, `docs/spec.md` and `docs/plan.md`: the intent, the requirements and design, and the build plan.
+- The backend (`backend/accountable/`): FastAPI with SQLAlchemy Core on SQLite. It has the records and business rules, the API, the dashboard figures from SQL, and the standard and large sample data.
+- The frontend (`frontend/src/`): React with Vite. It has the dashboard, the pipeline board with drag and drop by mouse and keyboard, the three tables, the three record pages, and the forms, timelines and follow-ups.
+- The tests: unit tests next to the code they test, and end-to-end tests in `e2e/`. The plan's Proof section is covered, including the accessibility, keyboard, empty-state and speed tests.
+
+## Checked by hand
+
+These can't run in `npm test`. They were checked on this Mac on 5 December 2026.
+
+- **RUN-1, a fresh copy:** the files git would commit were copied to a new folder, with no `node_modules`, `.venv` or `data/`. In that folder, `npm run dev` installed the npm packages, created `.venv` and a database with the sample data (40 deals), and printed the address. It took 19 seconds, but npm and uv already had the packages in their caches. A machine with empty caches downloads them first. Linux and Windows were not checked.
+- **RUN-2, offline:** `npm run dev` was run again in a macOS sandbox that blocked every connection except localhost. It started in 3 seconds. Instrument Sans, Instrument Serif and JetBrains Mono all loaded, the icons showed, and the browser made no request outside localhost.
+- **RUN-3, Ctrl+C:** a SIGINT was sent to the whole process group, as a terminal's Ctrl+C does. Afterwards no `uvicorn`, `vite` or `dev.mjs` process was left, and ports 5173 and 8000 were free.
+- **RUN-4, tests alongside development:** `npm test` passed while `npm run dev` was running. The dev database's deals, contacts, organizations and activities were the same before and after.
+- **PERF-1, on the large set:** `perf.spec.ts` measures each check against the Vite development server, which is slower than a production build.
+
+  | Check | Measured | Limit |
+  | --- | --- | --- |
+  | Opening a section | 63–238 ms | 1 s |
+  | A search keystroke | 21–95 ms | 100 ms |
+  | A sort click | 31–93 ms | 100 ms |
+  | A dropped card showing in its new column | 17–57 ms | at once (the test allows 100 ms) |
+  | `/api/dashboard` | 19–25 ms | 500 ms |
+
+  On a heavily loaded machine, the search and sort timings could go over the limit. Profiling shows most of that time is React's development build mounting each row's Radix menu. If the test becomes flaky, mount the row menu only when it's opened.
+
+## Where the build differs from the plan
+
+- **Tints are 8%, not 15%.** At the spec's 15%, the `-ink` text on badge and hover tints fell just short of WCAG AA. The tints in `frontend/src/styles/tokens.css` are mixed at 8% instead.
+- **Extra frontend files the plan doesn't name:**
+  - Components: `RecordLayout`, `PageHeader`, `LoadState`, `DealList`, `DoneCheckbox`, `activityIcons` and `returnFocus` in `components/`.
+  - `lib/searchParams.ts`.
+  - `chartData.ts` and `ChartTooltip.tsx` in `pages/dashboard/`.
+
+  They hold code that would otherwise be repeated across pages.
+- **The address is written from `window.location`.** React Router 7 applies address changes in a transition, so its `setSearchParams` could act on stale values and drop a filter. `useUpdateSearchParams` builds the new address from `window.location.search` instead. The table's search box also keeps its own text, so fast typing never loses a character.
+- **Deletes don't refetch the deleted record.** After a delete, `useDelete` only marks that record's own queries stale, so the browser doesn't log a 404 for a record that's gone (APP-4).
+- **The board:**
+  - Each column renders its cards in batches of 20 and loads more as you scroll, to keep drops fast with the large set.
+  - The keyboard sensor has its own coordinate getter, because sub-pixel rounding made the right arrow pick a card in the same column.
+  - Collision detection tries the pointer first, then overlap, then the closest card in the column.
+- **The follow-up list was built in Phase 6**, with the activities, rather than with the dashboard.
+- **Small accessibility fixes:**
+  - The Delete button in the delete dialog uses `aria-disabled`, not `disabled`, while it checks for linked records, so the keyboard can still reach it.
+  - The link in the board's 90-day note is underlined, because axe flags links in a sentence that differ by color alone.
+- **Sorting:** columns default to TanStack's `basic` sort, and text columns share one `Intl.Collator`. TanStack's automatic choice for strings was too slow on the large set.
+- **Test setup:**
+  - Playwright starts its frontend with `--bypass-lock`, because Vite 8 otherwise refuses to start while `npm run dev` is running.
+  - `perf.spec.ts` is a separate Playwright project that runs after the others, because it loads the large data set.
+
+## Fixes from the first review
+
+The review against `docs/REVIEW.md` found one Important bug, which is fixed, and these minor bugs, which are also fixed:
+
+- **The deal form saved a different probability or close date from the one it showed.** When the stage changes, the edit form now always sends the probability and close date on screen. Before, a value typed back to its original wasn't sent, and the backend filled in the stage's own (RULE-2, RULE-3). Moving a Won deal to Lost keeps the close date shown. Choosing Won and then an open stage puts the old close date back.
+- **A failed refresh no longer replaces a page that had already loaded** with "Couldn't load…". Pages show the error only when they have nothing to show.
+- **A timeline that can't load says so**, with Try again, instead of "Loading the timeline." forever.
+- **The delete dialog won't delete if it couldn't count the linked records** (DEL-1). It says so and offers Try again.
+- **The deal form shows server errors on the organization and main contact fields**, and moves focus to them. The pickers now pass their button to the form, which also fixes focus on the contact form's organization field.
+- **A failed "Move to" no longer leaves a focus target behind** that would grab focus on a later move.
+- **Ticking Done twice quickly sends one request**, not two.
+- **Record pages list deals the way the code says:** open deals by close date (undated last), then closed deals newest first.
+- **`e2e/keyboard.spec.ts` was flaky.** It pressed Tab before focus came back from the organization list, and Enter on Delete before the linked records were counted. It now waits for both, as a keyboard user would.
 
 ## Next
 
-- Node 24 is installed with nvm, and `.nvmrc` pins it. Run `nvm use` in the repo before any `npm` command, because nvm's default here is still Node 22.
-- Build the MVP from `docs/plan.md`, following its order of work.
-- Once the app exists, this file will say how to run it.
+- From the review, still open:
+  - **Two quick board moves that both fail** can leave the first one showing until the next refresh. This is rare, and it needs a different way to undo optimistic moves.
+  - **After deleting from a row menu, focus lands on the page**, because the menu's button is gone (A11Y-2). This needs a rule for where focus goes instead.
+  - **The backend doesn't check the `Host` header.** A page using DNS rebinding could read the API. Adding `TrustedHostMiddleware` for `localhost` and `127.0.0.1` would close it.
+  - **Small gaps against the spec:**
+    - A board move shows no confirmation message (APP-3).
+    - Forms accept cents (RULE-15).
+    - The win-rate note's wording isn't the plan's.
+    - The contact page has an extra "New deal" button.
+    - The funnel and pipeline-by-stage have no "View as table" control (DASH-8, if it applies to them).
+- Check `npm run dev` on Linux and Windows (RUN-1 says it works the same there). Only macOS was checked.
 
 ## Later
 

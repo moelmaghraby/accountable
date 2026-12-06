@@ -1,0 +1,75 @@
+/* Design tokens from docs/spec.md section 6. Every color, size and radius has one source here. */
+:root {
+  /* Surfaces and ink */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: #52707a;
+  --line: #dce5e8;
+
+  /* Brand colors, with darker shades for text (-ink) and fine marks (-mark) */
+  --sea-green: #06d6a0;
+  --sea-green-ink: #047f5f;
+  --sea-green-mark: #049f77;
+  --marigold: #ffc145;
+  --marigold-ink: #976400;
+  --marigold-mark: #bf8000;
+  --coral: #f78c6b;
+  --coral-ink: #cd390b;
+  --coral-mark: #f3592a;
+  --cerulean: #118ab2;
+  --cerulean-ink: #0f789b;
+  --raspberry: #ef476f;
+  --raspberry-ink: #d91342;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --mist-08: rgb(205 216 219 / 8%);
+  --mist-14: rgb(205 216 219 / 14%);
+
+  /* Tints for badges and hovers, always with the matching -ink text. Mixed at 8% so
+     that -ink text on them meets WCAG AA (the spec's ~15% fell just short). */
+  --tint-sea-green: #ebfcf7;
+  --tint-marigold: #fffaf0;
+  --tint-coral: #fef6f3;
+  --tint-cerulean: #ecf6f9;
+  --tint-raspberry: #fef0f3;
+  --tint-midnight: #ebf0f1;
+
+  /* Type */
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-h1: 28px;
+  --text-h2: 18px;
+  --text-body: 14px;
+  --text-label: 13px;
+  --text-small: 12px;
+  --text-figure: 32px;
+  --text-accent: 20px;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-padding: 32px;
+  --panel-gap: 24px;
+  --panel-padding: 24px;
+  --midnight-padding: 32px;
+  --content-width: 1440px;
+
+  /* Shape and depth */
+  --radius-panel: 16px;
+  --radius-tile: 12px;
+  --radius-card: 10px;
+  --radius-input: 10px;
+  --radius-button: 8px;
+  --radius-pill: 999px;
+  --shadow-panel: 0 1px 2px rgb(7 59 76 / 6%), 0 4px 16px rgb(7 59 76 / 6%);
+  --shadow-hover: 0 2px 4px rgb(7 59 76 / 8%), 0 8px 24px rgb(7 59 76 / 10%);
+  --shadow-lift: 0 12px 32px rgb(7 59 76 / 22%), 0 4px 8px rgb(7 59 76 / 10%);
+  --overlay: rgb(7 59 76 / 40%);
+}

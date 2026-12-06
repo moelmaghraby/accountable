@@ -1,0 +1,15 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 96px var(--space-4);
+  text-align: center;
+}
+
+.accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-accent);
+  color: var(--ink-muted);
+}

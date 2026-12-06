@@ -1,0 +1,33 @@
+.filter {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--page);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.option:hover {
+  color: var(--ink);
+}
+
+.option[data-state="checked"] {
+  background: var(--midnight);
+  color: #ffffff;
+}
+
+.count {
+  font-size: var(--text-small);
+}

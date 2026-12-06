@@ -1,0 +1,60 @@
+import { DndContext } from "@dnd-kit/core";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
+import { deal } from "../../test/factories";
+import { renderWithProviders } from "../../test/render";
+import type { Stage } from "../../lib/stages";
+import { Column } from "./Column";
+
+function renderColumn(stage: Stage, cards = [deal(stage)], totals = { count: cards.length, value_cents: 4_712_500, expected_cents: 2_356_250 }) {
+  const onAdd = vi.fn();
+  renderWithProviders(
+    <DndContext>
+      <Column stage={stage} totals={totals} cards={cards} onAdd={onAdd} />
+    </DndContext>,
+  );
+  return onAdd;
+}
+
+test("the heading shows the count, total and expected revenue", () => {
+  renderColumn("proposal", [deal("proposal"), deal("proposal")]);
+  const heading = screen.getByRole("heading", { name: /Proposal/ });
+  expect(heading).toHaveTextContent("Proposal2");
+  expect(screen.getByLabelText("2 deals")).toBeInTheDocument();
+  expect(screen.getByText("$47,125")).toBeInTheDocument();
+  expect(screen.getByText("Expected $23,562.50")).toBeInTheDocument();
+});
+
+test('"+" has its label and adds a deal at that stage', async () => {
+  const onAdd = renderColumn("proposal");
+  await userEvent.click(screen.getByRole("button", { name: "Add deal to Proposal" }));
+  expect(onAdd).toHaveBeenCalledWith("proposal");
+});
+
+test("an empty column says so, with Add deal", async () => {
+  const onAdd = renderColumn("proposal", [], { count: 0, value_cents: 0, expected_cents: 0 });
+  expect(screen.getByText("No deals in Proposal.")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Add deal" }));
+  expect(onAdd).toHaveBeenCalledWith("proposal");
+});
+
+test("Won ends with the 90-day note and its link", () => {
+  renderColumn("won", [], { count: 0, value_cents: 0, expected_cents: 0 });
+  expect(screen.getByText("No deals won in the last 90 days.")).toBeInTheDocument();
+  expect(screen.getByText(/Deals closed more than 90 days ago are in/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Deals" })).toHaveAttribute("href", "/deals?stage=won");
+});
+
+test("open columns have no 90-day note", () => {
+  renderColumn("negotiation");
+  expect(screen.queryByText(/90 days/)).not.toBeInTheDocument();
+});
+
+test("a long column renders its first batch of cards, counting them all", () => {
+  const cards = Array.from({ length: 45 }, () => deal("new"));
+  renderColumn("new", cards, { count: 45, value_cents: 0, expected_cents: 0 });
+  expect(screen.getAllByRole("link")).toHaveLength(20);
+  expect(screen.getByLabelText("45 deals")).toBeInTheDocument();
+  expect(screen.getByText("Loading more deals")).toBeInTheDocument();
+});

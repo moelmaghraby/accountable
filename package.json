@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A local sales CRM for one salesperson",
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/test.mjs",
+    "test:unit": "node scripts/test.mjs --unit",
+    "test:e2e": "node scripts/test.mjs --e2e",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0"
+  }
+}

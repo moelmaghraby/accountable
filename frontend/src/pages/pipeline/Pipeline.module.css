@@ -1,0 +1,346 @@
+/* The slim Midnight panel */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  padding-block: var(--space-6);
+}
+
+.title {
+  font-size: var(--text-h1);
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.hint {
+  margin-top: var(--space-1);
+  color: var(--sea-mist);
+}
+
+.headerRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.tiles {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.tile {
+  min-width: 150px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-tile);
+  background: var(--mist-08);
+}
+
+.tile dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label);
+  color: var(--sea-mist);
+}
+
+.tile dd {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tile dd.highlight {
+  color: var(--sea-green);
+}
+
+/* The board */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(200px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-card);
+}
+
+.columnOver {
+  background: rgb(7 59 76 / 4%);
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 6px 0 16px;
+  border-radius: var(--radius-pill);
+}
+
+.pillName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: inherit;
+}
+
+.pillCount {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgb(7 59 76 / 12%);
+  color: inherit;
+}
+
+.addDark {
+  background: rgb(255 255 255 / 16%);
+}
+
+.add:hover {
+  background: rgb(7 59 76 / 20%);
+}
+
+.addDark:hover {
+  background: rgb(255 255 255 / 26%);
+}
+
+.columnTotals {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-1) var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.expected {
+  color: var(--ink-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 8px;
+  max-height: calc(100vh - 140px);
+  margin: 0;
+  padding: 2px 2px 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Cards */
+.card {
+  position: relative;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+/* Where the held card will land */
+.placeholder {
+  background: rgb(7 59 76 / 8%);
+  box-shadow: none;
+}
+
+.placeholder > * {
+  visibility: hidden;
+}
+
+.lifted {
+  box-shadow: var(--shadow-lift);
+  transform: rotate(2deg);
+  cursor: grabbing;
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3);
+  padding-right: 40px;
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cardLink:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cardLate {
+  margin-bottom: 2px;
+}
+
+.cardName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+  min-width: 0;
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  margin-right: -28px;
+}
+
+.cardValue {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.cardProbability {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.cardDate {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.cardDate.late {
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+
+.cardMenu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.moveTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.moveTrigger:hover,
+.moveTrigger[data-state="open"] {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.menu {
+  z-index: 40;
+  min-width: 180px;
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-lift);
+}
+
+.menuLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.menuItem[data-highlighted] {
+  background: var(--tint-cerulean);
+  outline: 2px solid var(--cerulean);
+  outline-offset: -2px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Empty columns and the 90-day note */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: rgb(255 255 255 / 55%);
+  color: var(--ink-muted);
+  font-size: var(--text-label);
+}
+
+.note {
+  margin: var(--space-3) var(--space-1) 0;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* A link inside a sentence is underlined, so it doesn't rely on color alone. */
+.note a {
+  text-decoration: underline;
+}
+
+.more {
+  padding: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+  text-align: center;
+}

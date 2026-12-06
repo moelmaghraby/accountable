@@ -1,0 +1,17 @@
+.select {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid #8fa4ab;
+  border-radius: var(--radius-input);
+  background: var(--panel);
+  font-size: var(--text-body);
+}
+
+.select:hover {
+  border-color: var(--ink-muted);
+}
+
+.select[aria-invalid="true"] {
+  border-color: var(--raspberry-ink);
+}
