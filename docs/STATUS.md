@@ -118,6 +118,14 @@ The review against `docs/REVIEW.md` found one Important bug, which is fixed, and
   - **GitHub Actions (`.github/workflows/ci.yml`)**: one job, `check`, on every push to any branch. It installs gitleaks 8.30.1 (checking the download's checksum) and scans every branch's history and the working tree first, so a leaked secret fails the run before anything else is installed. Then it installs Node from `.nvmrc`, the latest uv, and the npm packages, and runs `npm run check`. Playwright uses the Google Chrome already on the runner. CI skips the speed checks in `perf.spec.ts`: on its first run, the search and sort check took 101.8 ms against its 100 ms limit, so they only run locally. In CI, Playwright also writes an HTML report, which is uploaded as the `playwright-report` artifact when the run fails. It uses no secrets.
   - **Claude Code PreToolUse hook (`.claude/hooks/protect-env.mjs`)**: blocks Edit, MultiEdit, Write and NotebookEdit on any file named `.env`. For Bash it's a best effort: it blocks commands that name `.env` and redirect into it or run a file-changing command (`rm`, `cp`, `sed`, `tee` and so on). It can't catch everything (a Python one-liner, say), and it can block a harmless command that mentions `.env` alongside `cp` or `rm`.
 
+## Subagents (subagents branch)
+
+Two Claude Code subagents, in `.claude/agents/`, both on Sonnet. Neither changes code. This is a setup change, so it has no `docs/changes/` folder.
+
+- **`reviewer`**: reviews the current branch against `main`, including uncommitted work, with `docs/REVIEW.md`, and reports Important findings, at most five nits and open questions. It has Read, Grep, Glob and Bash. A PreToolUse hook in its frontmatter (`.claude/hooks/readonly-bash.mjs`) lets Bash run only read-only commands: a short list of programs and git subcommands, without their writing options, joined by pipes, `&&` or `;`. It blocks redirects into files, command substitution (also inside double quotes), loops and anything else. It is a guard against mistakes, not a sandbox: a git diff or textconv driver set in the repo's config would still run.
+- **`ui-check`**: opens the running app (`npm run dev`, `http://localhost:5173`) with the Playwright MCP server at 1440 × 900, and checks every section, one record page of each kind and "Not found", in light and dark mode, against the brand skill (preloaded) and `docs/spec.md`. It reports Broken, Off-brand and Minor findings with screenshots, saved as `.playwright-mcp/ui-check-<page>-<mode>.png` (a bare filename would land in the project root). It has no file-editing tools, and is told not to save, delete, move cards or reset data, since it uses the person's own database. If the app isn't running, it says so and stops. The Playwright MCP server is configured in the user's own Claude Code settings, not in this repo.
+- Both were run once on this branch. The reviewer found four ways around the first version of the read-only hook, which are fixed, with the hook checked against 44 commands. ui-check covered all 10 pages in both modes with no console errors and nothing broken or off-brand; its minor points are under Next. Neither changed the repo or the data. Each ui-check run also leaves about 50 console and page snapshot files in `.playwright-mcp/`, which git ignores.
+
 ## Next
 
 - Possible bug found while writing tests, not yet checked in a browser: a click on a deal card straight after a pointer drag may open the deal page with a full page load, because dnd-kit stops the click before React's handler can cancel it (`DealCard.tsx`).
@@ -127,6 +135,13 @@ The review against `docs/REVIEW.md` found one Important bug, which is fixed, and
   - **After deleting from a row menu, focus lands on the page**, because the menu's button is gone (A11Y-2). This needs a rule for where focus goes instead.
   - **The backend doesn't check the `Host` header.** A page using DNS rebinding could read the API. Adding `TrustedHostMiddleware` for `localhost` and `127.0.0.1` would close it.
 - Check `npm run dev` on Linux and Windows (RUN-1 says it works the same there). Only macOS was checked.
+- From the first ui-check run, all minor and in both modes:
+  - **Pipeline:** a tall column is cut off mid-card at the bottom of the board, with nothing to show there's more, and the Won and Lost footer notes sit at different heights.
+  - **Timelines on record pages:** entries with a "…" menu have their time about 16px left of entries without one.
+  - **Contacts and Organizations tables:** an empty email, phone, organization or website leaves a blank cell, with no dash.
+  - **Dashboard:** "Pipeline by stage" stretches to the height of "Deals won" beside it, leaving about 80px empty.
+  - **Deal dialog:** the Stage field is a native select, with a different chevron and padding from the pickers beside it.
+  - **Phone numbers** are in Instrument Sans. The brand puts numbers in JetBrains Mono, but the spec's list of mono text doesn't name phone numbers, so this is a choice to make.
 
 ## Later
 
