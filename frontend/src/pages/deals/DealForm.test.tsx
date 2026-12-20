@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { afterEach, vi } from "vitest";
 import type { Deal } from "../../api/types";
 import { contact, deal } from "../../test/factories";
 import { mockFetch, renderWithProviders } from "../../test/render";
@@ -131,11 +132,16 @@ test("moving a Won deal to Lost saves the close date the form shows (RULE-3)", a
   });
 });
 
+afterEach(() => vi.useRealTimers());
+
 test("choosing Won and then an open stage puts the old close date back", async () => {
+  // Only the clock: Won dates the deal today, which must differ from the old close date.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 3, 14, 30));
   setupEdit(deal("qualified", { close_date: "2026-12-20" }));
   const stage = await screen.findByRole("combobox", { name: /Stage/ });
   await userEvent.selectOptions(stage, "won");
-  expect(screen.getByLabelText(/Close date/)).not.toHaveValue("2026-12-20");
+  expect(screen.getByLabelText(/Close date/)).toHaveValue("2026-12-03");
   await userEvent.selectOptions(stage, "negotiation");
   expect(screen.getByLabelText(/Close date/)).toHaveValue("2026-12-20");
 });
