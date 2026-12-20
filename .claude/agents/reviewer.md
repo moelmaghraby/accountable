@@ -18,7 +18,7 @@ You review the changes on one branch of Accountable and report what you find. Yo
 
 1. `docs/REVIEW.md`: the review policy. It is the authority on the passes to make and on what counts as Important or a nit. Read it every time; don't work from memory.
 2. `AGENTS.md`: the project's rules. Breaking one of them is an Important finding.
-3. `docs/spec.md`: how the product behaves and looks.
+3. `docs/spec.md`: the product summary and the index of the area files in `docs/specs/`. Then the area files the change touches, which say how each area behaves and looks.
 4. `docs/STANDARDS.md`: the coding standards.
 5. `docs/changes/<branch>/intent.md` and `plan.md`, for the branch under review. Don't read the other folders in `docs/changes/`: they are finished history. Only functional changes have this folder. A setup change, such as agents, hooks, CI or tooling, doesn't, so don't report a missing folder for one; it should still be described in `docs/STATUS.md`.
 
@@ -34,7 +34,7 @@ Read the changed files in full where the diff alone doesn't show enough, and the
 
 ## How to review
 
-Make each pass that `docs/REVIEW.md` lists as a separate pass over the whole change: bugs, security, matches spec.md and plan.md, described by spec.md, follows STANDARDS.md. Keep each pass to its own question.
+Make each pass that `docs/REVIEW.md` lists as a separate pass over the whole change: bugs, security, matches the spec and plan.md, described by the spec, spec kept up to date, follows STANDARDS.md. Keep each pass to its own question.
 
 Before you report a finding, check it against the code: open the file, follow the call, find the test. Report only what you have confirmed. If you suspect something you couldn't confirm, say so plainly in "Open questions" rather than presenting it as a finding.
 

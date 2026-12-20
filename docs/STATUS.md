@@ -19,11 +19,12 @@ The data lives in `data/accountable.db`, which git ignores.
 
 ## Done
 
-- `docs/spec.md`: the whole product as it stands today. The MVP's intent and build plan are in `docs/changes/mvp/`.
+- The spec: the whole product as it stands today. `docs/spec.md` is a short summary with an index, and the detail is in one file per area in `docs/specs/`. The MVP's intent and build plan are in `docs/changes/mvp/`.
 - The backend (`backend/accountable/`): FastAPI with SQLAlchemy Core on SQLite. It has the records and business rules, the API, the dashboard figures from SQL, and the standard and large sample data.
 - The frontend (`frontend/src/`): React with Vite. It has the dashboard, the pipeline board with drag and drop by mouse and keyboard, the three tables, the three record pages, and the forms, timelines and follow-ups.
 - The tests: unit tests next to the code they test, and end-to-end tests in `e2e/`. The plan's Proof section is covered, including the accessibility, keyboard, empty-state and speed tests.
 - The docs were reorganized for future changes: each change has its own folder, `docs/changes/<branch name>/`, and `docs/spec.md` now describes the whole product as built. The review's small gaps against the spec (no message after a board move, forms accepting cents, the win-rate note's wording, the contact page's "New deal" button, and "View as table" only on the two monthly charts) are now written into the spec as the product's behavior.
+- **The spec is split by area** (on the `multi-user` branch, before its design): `docs/spec.md` keeps the product, the shared record fields and an index of the areas, their IDs and the design decisions. The detail moved, word for word, to `docs/specs/`: `app.md`, `organizations.md`, `contacts.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`, `setup.md`, `architecture.md` and `visual-design.md`. Only the links and the references to section numbers changed. Each decision keeps its number. `AGENTS.md`, `docs/REVIEW.md` and the `reviewer` and `ui-check` agents now point at the area files, and a review checks that a change keeps the area files it affects and the index up to date.
 
 ## Dark mode (dark-mode branch)
 

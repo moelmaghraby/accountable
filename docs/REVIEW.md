@@ -8,8 +8,9 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
-- **Described by spec.md:** flag any code that spec.md doesn't describe.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` that it touches and plan.md say, with nothing missing and nothing extra.
+- **Described by the spec:** flag any code that neither `docs/spec.md` nor an area file in `docs/specs/` describes.
+- **Spec kept up to date:** every area file the change affects is updated in the same change, and `docs/spec.md`'s summary and index still match the area files: each ID and design decision is listed against the file that holds it.
 - **Follows STANDARDS.md:** the code follows the coding standards in `docs/STANDARDS.md`.
 
 ## Important
