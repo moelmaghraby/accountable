@@ -25,4 +25,4 @@ A person we deal with, including leads and customers. A lead is a contact with t
 
 - **CON-1** Add, edit and delete contacts from the table. A new contact starts as a lead.
 - **CON-2** Above the table, a filter chooses All, Leads, Qualified or Customers, each with its count. It works together with the search.
-- **CON-3** A contact's page shows their details with a status badge, their organization as a link, the deals where they're the main contact (in the order in ORG-2), and their timeline (RULE-8). It has Edit, Delete and "Log activity" actions, and a "New deal" button that opens the deal form.
+- **CON-3** A contact's page shows their details with a status badge, their organization as a link, the deals where they're the main contact (in the order in ORG-2), and their timeline (RULE-8). It has Edit, Delete and "Log activity" actions, and a "New deal" button that opens the deal form. Its details end with who added it and last changed it (WHO-1).

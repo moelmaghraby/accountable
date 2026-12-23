@@ -36,7 +36,7 @@ A potential sale.
 
 - **DEAL-1** Add, edit and delete deals from the table.
 - **DEAL-2** Late deals (RULE-7) show a "Late" badge beside the close date, in the table and on the deal's page.
-- **DEAL-3** A deal's page shows its name, stage, value, probability, expected revenue, close date, organization and main contact (as links), and its timeline. It has Edit, Delete and "Log activity" actions, and a stage control that moves the deal to any stage, with the same results as a move on the board.
+- **DEAL-3** A deal's page shows its name, stage, value, probability, expected revenue, close date, organization and main contact (as links), and its timeline. It has Edit, Delete and "Log activity" actions, and a stage control that moves the deal to any stage, with the same results as a move on the board. Its details end with who added it and last changed it (WHO-1).
 - **DEAL-4** In the deal form, choosing a stage fills in that stage's probability, which can then be changed. When the stage changes, the form saves the probability and close date it shows. Choosing an organization lists its contacts first in the main contact field. The close date is required when the stage is Won or Lost.
 - **DEAL-5** The Deals table takes a stage filter from the address (`/deals?stage=won`), shown above the table as a removable chip ("Stage: Won ×").
 
