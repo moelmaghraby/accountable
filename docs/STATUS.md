@@ -28,7 +28,14 @@ The data lives in `data/accountable.db`, which git ignores.
 
 ## Sign-in, search and a user menu (multi-user branch)
 
-- **Designed, not built.** The spec describes Accountable with this change in it, following `docs/changes/multi-user/intent.md`: a new area file, `docs/specs/people.md` (signing in, the person record, who added and last changed each record), and changes to `app.md` (search, the menu, System theme, shared data), `setup.md` (Supabase, `npm run dev:local`, `npm start`, deploying to Render), `architecture.md`, `visual-design.md`, the record areas and `docs/spec.md`. New decisions 20 to 25; decisions 7, 12 and 17 are rewritten. Next is the plan.
+- **Designed, not built.** The spec describes Accountable with this change in it, following `docs/changes/multi-user/intent.md`: a new area file, `docs/specs/people.md` (signing in, the person record, who added and last changed each record), and changes to `app.md` (search, the menu, System theme, shared data), `setup.md` (Supabase, `npm run dev:local`, `npm start`, deploying to Render), `architecture.md`, `visual-design.md`, the record areas and `docs/spec.md`. New decisions 20 to 25; decisions 7, 12 and 17 are rewritten.
+- **Planned, not built.** `docs/changes/multi-user/plan.md` has the four sections. **Files that change** splits the work into eight parts (backend platform, backend records, scripts and test harness, frontend sign-in and shell, frontend "who added it", search, the menu and themes, and docs), with each file in exactly one part, so different agents can build parts side by side. **Order of work** runs three phases, sign-in and the database, then search, then the menu, each ending with `npm run check` and a stop for a check by hand and a commit. **Risks** lists 15, each with its fix and how it's proved. Two of them are bugs the current code would hit on Postgres: the sample data sets its own ids, so Postgres's id sequences would stay at 1, and the dashboard groups months with SQLite's `strftime`. **Proof** lists the pytest, Vitest and Playwright tests and the checks by hand.
+- **Decisions taken while planning (23 December 2026):**
+  - Row level security is turned on by raw SQL in the migration, on Postgres only, as a second named exception to "no raw SQL" beside the SQLite PRAGMAs. architecture.md will name it.
+  - Search ignoring case only for ASCII letters on SQLite, where Postgres also does it for letters like "Ö", is accepted. Nothing is built for it.
+  - The Supabase project is brand new, so it signs tokens with published asymmetric keys; only where it puts the display name is left to check by hand.
+  - New dependencies: `psycopg[binary]` and `pyjwt[crypto]` for the backend, `@supabase/auth-js` for the frontend. The plan makes the case for each.
+- Next is phase 1 of the plan: sign-in and the database.
 
 ## Dark mode (dark-mode branch)
 
