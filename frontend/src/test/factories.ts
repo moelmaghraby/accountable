@@ -4,6 +4,10 @@ import { STAGES, type Stage } from "../lib/stages";
 
 let id = 1000;
 
+/** Two people, for who added or changed a record (WHO-1). Records have no one by default, like the sample data. */
+export const MARIA = { id: "user-maria", name: "Maria Lopez" };
+export const SAM = { id: "user-sam", name: "Sam Lee" };
+
 export function activity(extra: Partial<Activity> = {}): Activity {
   id += 1;
   return {
@@ -20,6 +24,8 @@ export function activity(extra: Partial<Activity> = {}): Activity {
     follow_up_done: false,
     created_at: "2026-12-01T10:00:00+00:00",
     updated_at: "2026-12-01T10:00:00+00:00",
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }
@@ -35,8 +41,10 @@ export function contact(extra: Partial<Contact> = {}): Contact {
     organization_id: null,
     organization_name: null,
     status: "lead",
-    created_at: "",
-    updated_at: "",
+    created_at: "2026-12-03T10:00:00+00:00",
+    updated_at: "2026-12-03T10:00:00+00:00",
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }
@@ -60,8 +68,10 @@ export function deal(stage: Stage = "new", extra: Partial<Deal> = {}): Deal {
     closed_at: null,
     board_position: 0,
     is_late: false,
-    created_at: "",
-    updated_at: "",
+    created_at: "2026-12-03T10:00:00+00:00",
+    updated_at: "2026-12-03T10:00:00+00:00",
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }

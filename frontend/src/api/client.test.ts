@@ -1,10 +1,19 @@
 import { vi } from "vitest";
 import { jsonResponse, mockFetch } from "../test/render";
-import { api, ApiError, isNotFound } from "./client";
+import { api, ApiError, connectAuth, isNotFound, type ApiAuth } from "./client";
+
+let disconnect = () => {};
 
 afterEach(() => {
+  disconnect();
   vi.unstubAllGlobals();
 });
+
+function signedInAs(token: string | null) {
+  const auth = { accessToken: vi.fn(async () => token), onUnauthorized: vi.fn() };
+  disconnect = connectAuth(auth satisfies ApiAuth);
+  return auth;
+}
 
 async function caught(promise: Promise<unknown>): Promise<ApiError> {
   const error = await promise.then(
@@ -43,7 +52,7 @@ test("only requests with a body say they send JSON", async () => {
   await api.post("/deals", { name: "x" });
   expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/deals", {
     method: "GET",
-    headers: undefined,
+    headers: {},
     body: undefined,
   });
   expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/deals", {
@@ -105,4 +114,65 @@ test("a failure with a detail but no field errors has empty field errors", async
   const error = await caught(api.get("/deals/9"));
   expect(error.message).toBe("Deal not found");
   expect(error.fieldErrors).toEqual({});
+});
+
+test("the access token goes in Authorization on every request", async () => {
+  signedInAs("access-token-1");
+  const fetchMock = vi.fn(async () => jsonResponse(200, {}));
+  vi.stubGlobal("fetch", fetchMock);
+  await api.get("/deals");
+  await api.post("/deals", { name: "x" });
+  await api.patch("/deals/4", { name: "y" });
+  await api.delete("/deals/4");
+  for (const [, init] of fetchMock.mock.calls as unknown as Array<[string, RequestInit]>) {
+    expect(init.headers).toMatchObject({ Authorization: "Bearer access-token-1" });
+  }
+  expect(fetchMock).toHaveBeenCalledTimes(4);
+});
+
+test("without a session, requests carry no token", async () => {
+  signedInAs(null);
+  const fetchMock = vi.fn(async () => jsonResponse(200, {}));
+  vi.stubGlobal("fetch", fetchMock);
+  await api.get("/deals");
+  expect(fetchMock).toHaveBeenCalledWith("/api/deals", expect.objectContaining({ headers: {} }));
+});
+
+test("a 401 tells the session it has ended, and fails like any other error", async () => {
+  const auth = signedInAs("expired");
+  mockFetch({ "GET /deals": () => jsonResponse(401, { detail: "Sign in to carry on" }) });
+  const error = await caught(api.get("/deals"));
+  expect(error.status).toBe(401);
+  expect(auth.onUnauthorized).toHaveBeenCalledTimes(1);
+});
+
+test("a 503 from the sign-in check is an ordinary failure and doesn't sign out", async () => {
+  const auth = signedInAs("access-token-1");
+  mockFetch({
+    "GET /deals": () => jsonResponse(503, { detail: "Couldn't reach the sign-in service" }),
+  });
+  const error = await caught(api.get("/deals"));
+  expect(error.status).toBe(503);
+  expect(error.message).toBe("Couldn't reach the sign-in service");
+  expect(auth.onUnauthorized).not.toHaveBeenCalled();
+});
+
+test("other errors don't sign out", async () => {
+  const auth = signedInAs("access-token-1");
+  mockFetch({ "GET /deals/9": () => jsonResponse(404, { detail: "Deal not found" }) });
+  await caught(api.get("/deals/9"));
+  expect(auth.onUnauthorized).not.toHaveBeenCalled();
+});
+
+test("disconnecting an older session leaves a newer one connected", async () => {
+  const older = connectAuth({ accessToken: async () => "old", onUnauthorized: () => {} });
+  signedInAs("new");
+  older();
+  const fetchMock = vi.fn(async () => jsonResponse(200, {}));
+  vi.stubGlobal("fetch", fetchMock);
+  await api.get("/deals");
+  expect(fetchMock).toHaveBeenCalledWith(
+    "/api/deals",
+    expect.objectContaining({ headers: { Authorization: "Bearer new" } }),
+  );
 });

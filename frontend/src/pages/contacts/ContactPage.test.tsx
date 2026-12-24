@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ContactDetail, DealSummary } from "../../api/types";
-import { activity, contact } from "../../test/factories";
+import { activity, contact, MARIA, SAM } from "../../test/factories";
 import { jsonResponse, mockFetch, renderWithProviders } from "../../test/render";
 import { ContactPage } from "./ContactPage";
 
@@ -85,6 +85,33 @@ test("a contact with nothing optional set says so, and has no deals yet", async 
     expect(detail(label)).toHaveTextContent("Not set");
   }
   expect(screen.getByText("Maria Lopez isn't the main contact on any deal yet.")).toBeVisible();
+});
+
+test("its details end with who added it and who last changed it, and its timeline names who added each entry (CON-3, WHO-1)", async () => {
+  renderContact({
+    "GET /contacts/5": () =>
+      contactDetail({
+        created_by: SAM,
+        updated_by: MARIA,
+        updated_at: "2026-12-05T11:30:00+00:00",
+      }),
+    "GET /contacts/5/timeline": () => [
+      activity({ description: "Called about the renewal", created_by: SAM }),
+    ],
+  });
+  const heading = await screen.findByRole("heading", { name: "Maria Lopez" });
+  expect(heading.closest("section")?.lastElementChild).toHaveTextContent(
+    /^Added by Sam Lee on 3 Dec 2026\s*Last changed by Maria Lopez on 5 Dec 2026$/,
+  );
+  const entry = (await screen.findByText("Called about the renewal")).closest("li");
+  expect(entry).not.toBeNull();
+  expect(within(entry as HTMLElement).getByText("Sam Lee")).toBeInTheDocument();
+});
+
+test("sample data says when it was added, with no name (WHO-2)", async () => {
+  renderContact({ "GET /contacts/5": () => contactDetail() });
+  const heading = await screen.findByRole("heading", { name: "Maria Lopez" });
+  expect(heading.closest("section")?.lastElementChild).toHaveTextContent(/^Added on 3 Dec 2026$/);
 });
 
 test("a contact that doesn't exist shows Not found", async () => {

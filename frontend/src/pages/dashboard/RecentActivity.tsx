@@ -4,11 +4,12 @@ import type { Activity } from "../../api/types";
 import { ACTIVITY_ICONS, ACTIVITY_LABELS, ACTIVITY_TINTS } from "../../components/activityIcons";
 import { EmptyState } from "../../components/EmptyState";
 import { Panel } from "../../components/Panel";
+import { EntrySource } from "../../components/Timeline";
 import timelineStyles from "../../components/Timeline.module.css";
 import { formatDateTime, timeAgo } from "../../lib/dates";
 import styles from "./Dashboard.module.css";
 
-/** The 10 newest activities of any kind (DASH-5). */
+/** The 10 newest activities of any kind, each with who added it (DASH-5). */
 export function RecentActivity({ entries }: { entries: Activity[] }) {
   return (
     <Panel title="Recent activity">
@@ -45,12 +46,17 @@ export function RecentActivity({ entries }: { entries: Activity[] }) {
                 </span>
                 <div className={timelineStyles.body}>
                   <p className={timelineStyles.description}>{entry.description}</p>
-                  {parent && (
-                    <Link to={parent.href} className={timelineStyles.link}>
-                      <parent.ParentIcon size={14} aria-hidden />
-                      {parent.name}
-                    </Link>
-                  )}
+                  <EntrySource
+                    link={
+                      parent && (
+                        <Link to={parent.href} className={timelineStyles.link}>
+                          <parent.ParentIcon size={14} aria-hidden />
+                          {parent.name}
+                        </Link>
+                      )
+                    }
+                    addedBy={entry.created_by}
+                  />
                 </div>
                 <time
                   dateTime={entry.occurred_at}

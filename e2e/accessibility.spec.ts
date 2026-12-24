@@ -1,5 +1,13 @@
 import { expect, test } from "./fixtures";
-import { api, expectNoAxeViolations, reseed, startInMode } from "./helpers";
+import {
+  api,
+  expectNoAxeViolations,
+  REFUSED_REQUEST,
+  reseed,
+  SIGN_IN_STATES,
+  SIGNED_OUT,
+  startInMode,
+} from "./helpers";
 
 test.beforeAll(() => reseed());
 
@@ -66,4 +74,23 @@ test("in dark mode, no violations with a row menu, a chart tooltip or a save mes
   await page.getByRole("region", { name: "Follow-ups" }).getByRole("checkbox").first().click();
   await expect(page.locator("[data-sonner-toast]").first()).toBeVisible();
   await expectNoAxeViolations(page);
+});
+
+// The sign-in screen, signed out: empty, with errors and after a session ends (AUTH-2, AUTH-5, RUN-5).
+test.describe("the sign-in screen", () => {
+  test.use({ storageState: SIGNED_OUT });
+
+  for (const mode of ["light", "dark"] as const) {
+    test(`no WCAG 2 AA violations, and one h1, in each of its states, in ${mode} mode`, async ({ page, allowConsole }) => {
+      allowConsole(REFUSED_REQUEST);
+      await startInMode(page, mode);
+      for (const [state, reach] of SIGN_IN_STATES) {
+        await test.step(state, async () => {
+          await reach(page);
+          await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+          await expectNoAxeViolations(page);
+        });
+      }
+    });
+  }
 });

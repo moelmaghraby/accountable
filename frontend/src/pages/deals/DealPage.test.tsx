@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import type { Deal } from "../../api/types";
-import { activity, deal } from "../../test/factories";
+import { activity, deal, MARIA, SAM } from "../../test/factories";
 import { jsonResponse, mockFetch, renderWithProviders } from "../../test/render";
 import { DealPage } from "./DealPage";
 
@@ -80,6 +80,44 @@ test("details that aren't set say so", async () => {
   for (const label of ["Close date", "Organization", "Main contact"]) {
     expect(detail(label)).toHaveTextContent("Not set");
   }
+});
+
+test("its details end with who added it and who last changed it, and its timeline names who added each entry (DEAL-3, WHO-1)", async () => {
+  renderDealPage(
+    "/deals/5",
+    dealHandlers(
+      {
+        ...clinicRollout,
+        created_by: SAM,
+        updated_by: MARIA,
+        updated_at: "2026-12-05T11:30:00+00:00",
+      },
+      {
+        "GET /deals/5/timeline": () => [
+          activity({
+            kind: "stage_change",
+            is_system: true,
+            deal_id: 5,
+            description: "Moved from Proposal to Negotiation",
+            created_by: MARIA,
+          }),
+        ],
+      },
+    ),
+  );
+  const heading = await screen.findByRole("heading", { name: "Clinic rollout" });
+  expect(heading.closest("section")?.lastElementChild).toHaveTextContent(
+    /^Added by Sam Lee on 3 Dec 2026\s*Last changed by Maria Lopez on 5 Dec 2026$/,
+  );
+  const entry = (await screen.findByText("Moved from Proposal to Negotiation")).closest("li");
+  expect(entry).not.toBeNull();
+  expect(within(entry as HTMLElement).getByText("Maria Lopez")).toBeInTheDocument();
+});
+
+test("sample data says when it was added, with no name (WHO-2)", async () => {
+  renderDealPage("/deals/5", dealHandlers());
+  const heading = await screen.findByRole("heading", { name: "Clinic rollout" });
+  expect(heading.closest("section")?.lastElementChild).toHaveTextContent(/^Added on 3 Dec 2026$/);
 });
 
 test("a deal that doesn't exist shows Not found", async () => {

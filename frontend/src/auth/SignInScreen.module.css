@@ -1,0 +1,96 @@
+/* A column centered across the window, a little above the middle. */
+.screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--page-padding);
+  padding-bottom: calc(var(--page-padding) + 10vh);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 400px;
+  max-width: 100%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--midnight);
+  color: var(--sea-green);
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.title {
+  font-size: var(--text-h1);
+  font-weight: 600;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  font-size: var(--text-body);
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.error {
+  background: var(--tint-raspberry);
+  color: var(--raspberry-ink);
+  font-weight: 500;
+}
+
+.ended {
+  background: var(--tint-cerulean);
+  color: var(--cerulean-ink);
+}
+
+.standIn {
+  background: var(--tint-marigold);
+  color: var(--marigold-ink);
+}
+
+.submit {
+  width: 100%;
+  height: 40px;
+}
+
+.footnote {
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+}

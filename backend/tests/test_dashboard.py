@@ -1,9 +1,14 @@
 """GET /api/dashboard against a small known data set (DASH-1 to DASH-7)."""
 
 from datetime import date
+from typing import cast
 
 import pytest
-from conftest import TODAY  # Wednesday 2 December 2026
+from conftest import MARIA, SAM, TODAY  # Wednesday 2 December 2026
+from sqlalchemy import Connection
+from sqlalchemy.dialects import postgresql
+
+from accountable.routers.dashboard import build_dashboard
 
 
 @pytest.fixture
@@ -136,3 +141,46 @@ def test_winning_a_deal_shows_straight_away(client, make, data):
     after = dashboard(client)["headline"]
     assert after["won_this_month_cents"] == before + 40_000_00
     assert after["open_pipeline_cents"] == 65_000_00
+
+
+def test_recent_activity_carries_who_added_each_entry(client, make, as_person, data):
+    note = make.activity(contact_id=data["contact"]["id"])
+    as_person(MARIA)
+    make.patch("contacts", data["contact"]["id"], status="customer")
+    recent = dashboard(client)["recent_activity"]
+    assert recent[0]["kind"] == "status_change"
+    assert recent[0]["created_by"] == {"id": MARIA.id, "name": "Maria Lopez"}
+    assert recent[1]["id"] == note["id"]
+    assert recent[1]["created_by"] == {"id": SAM.id, "name": "Sam Lee"}
+
+
+class PostgresCompiling:
+    """A connection that compiles each statement for Postgres before running it on SQLite."""
+
+    def __init__(self, conn: Connection):
+        self.conn = conn
+        self.statements: list[str] = []
+
+    def execute(self, statement, *args, **kwargs):
+        self.statements.append(str(statement.compile(dialect=postgresql.dialect())))
+        return self.conn.execute(statement, *args, **kwargs)
+
+
+def test_queries_compile_for_postgres_with_integer_sums(conn, data):
+    """Risk 2: no SQLite-only function, and every sum comes back as a big integer."""
+    compiling = PostgresCompiling(conn)
+    build_dashboard(cast(Connection, compiling))
+    sql = "\n".join(compiling.statements)
+    assert "strftime" not in sql
+    assert "EXTRACT(year FROM deals.closed_at)" in sql
+    assert sql.count("sum(") > 0
+    assert sql.count("sum(") == sql.count("CAST(sum(")
+    assert "AS BIGINT)" in sql
+
+
+def test_a_ten_million_dollar_deal_at_full_probability(client, make):
+    """value_cents × probability passes 2³¹ here, which a 32-bit integer can't hold."""
+    make.deal(stage="negotiation", value_cents=10_000_000_00, probability=100)
+    headline = dashboard(client)["headline"]
+    assert headline["open_pipeline_cents"] == 10_000_000_00
+    assert headline["expected_cents"] == 10_000_000_00

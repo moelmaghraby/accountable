@@ -3,6 +3,8 @@ import { useState, type CSSProperties } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import { makeQueryClient } from "./api/queries";
+import { SessionProvider, useSession } from "./auth/session";
+import { SignInScreen } from "./auth/SignInScreen";
 import { Layout } from "./components/Layout";
 import { ContactPage } from "./pages/contacts/ContactPage";
 import { ContactsPage } from "./pages/contacts/ContactsPage";
@@ -32,6 +34,17 @@ export function AppRoutes() {
   );
 }
 
+/**
+ * Nothing until the session is known, then the sign-in screen at any address while signed out
+ * (AUTH-1, decision 21), so the page at that address opens once signed in.
+ */
+function SignedInRoutes() {
+  const session = useSession();
+  if (session.status === "unknown") return null;
+  if (session.status === "signedOut") return <SignInScreen />;
+  return <AppRoutes />;
+}
+
 // Sonner injects its own colors; its style prop wins over them, so messages follow the
 // toast tokens in both modes (decision 18).
 const TOAST_COLORS = {
@@ -44,9 +57,11 @@ export function App() {
   const [queryClient] = useState(makeQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <SessionProvider>
+        <BrowserRouter>
+          <SignedInRoutes />
+        </BrowserRouter>
+      </SessionProvider>
       <Toaster position="bottom-right" closeButton={false} duration={4000} style={TOAST_COLORS} />
     </QueryClientProvider>
   );

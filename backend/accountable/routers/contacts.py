@@ -4,8 +4,17 @@ from fastapi import APIRouter, Response
 from sqlalchemy import Connection, delete, func, or_, select, update
 
 from accountable import clock, rules
+from accountable.auth import CurrentPerson
 from accountable.db import activities, contacts, deals, organizations
-from accountable.routers import Conn, check_links, insert_row, not_found
+from accountable.routers import (
+    Conn,
+    check_links,
+    insert_row,
+    join_who,
+    not_found,
+    who_columns,
+    who_out,
+)
 from accountable.routers.activities import timeline_query
 from accountable.routers.deals import deal_summaries
 from accountable.schemas import (
@@ -21,35 +30,48 @@ router = APIRouter(tags=["contacts"])
 
 
 def _query():
-    return select(contacts, organizations.c.name.label("organization_name")).select_from(
-        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    return select(
+        contacts, organizations.c.name.label("organization_name"), *who_columns()
+    ).select_from(
+        join_who(
+            contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id),
+            contacts,
+        )
     )
 
 
-def _get_row(conn: Connection, contact_id: int):
+def _get_row(conn: Connection, contact_id: int) -> dict:
     row = conn.execute(_query().where(contacts.c.id == contact_id)).mappings().first()
     if row is None:
         not_found()
-    return row
+    return who_out(dict(row))
 
 
 @router.get("/contacts", response_model=list[Contact])
 def list_contacts(conn: Conn):
-    return conn.execute(_query().order_by(contacts.c.id)).mappings().all()
+    return [who_out(dict(row)) for row in conn.execute(_query().order_by(contacts.c.id)).mappings()]
 
 
 @router.post("/contacts", response_model=Contact, status_code=201)
-def create_contact(payload: ContactCreate, conn: Conn):
+def create_contact(payload: ContactCreate, conn: Conn, person: CurrentPerson):
     fields = payload.model_dump()
     check_links(conn, fields)
     now = clock.now()
-    new_id = insert_row(conn, contacts, **fields, created_at=now, updated_at=now)
+    new_id = insert_row(
+        conn,
+        contacts,
+        **fields,
+        created_at=now,
+        updated_at=now,
+        created_by=person.id,
+        updated_by=person.id,
+    )
     return _get_row(conn, new_id)
 
 
 @router.get("/contacts/{contact_id}", response_model=ContactDetail)
 def get_contact(contact_id: int, conn: Conn):
-    row = dict(_get_row(conn, contact_id))
+    row = _get_row(conn, contact_id)
     row["organization"] = (
         {"id": row["organization_id"], "name": row["organization_name"]}
         if row["organization_id"]
@@ -60,7 +82,7 @@ def get_contact(contact_id: int, conn: Conn):
 
 
 @router.patch("/contacts/{contact_id}", response_model=Contact)
-def update_contact(contact_id: int, payload: ContactUpdate, conn: Conn):
+def update_contact(contact_id: int, payload: ContactUpdate, conn: Conn, person: CurrentPerson):
     _get_row(conn, contact_id)
     fields = payload.model_dump(exclude_unset=True)
     check_links(conn, fields)
@@ -69,12 +91,11 @@ def update_contact(contact_id: int, payload: ContactUpdate, conn: Conn):
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id)
-            .values(**fields, updated_at=clock.now())
+            .values(**fields, updated_at=clock.now(), updated_by=person.id)
         )
     if new_status is not None:
-        rules.change_status(
-            conn, contact_id, new_status
-        )  # decision 5: every status change is logged
+        # decision 5: every status change is logged
+        rules.change_status(conn, contact_id, new_status, person.id)
     return _get_row(conn, contact_id)
 
 

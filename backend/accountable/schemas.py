@@ -312,6 +312,22 @@ class Ref(BaseModel):
     name: str
 
 
+class PersonRef(BaseModel):
+    """Who added or changed a record: their Supabase user id and the name shown for them."""
+
+    id: str
+    name: str
+
+
+class Me(BaseModel):
+    """The person signed in, for GET /api/me."""
+
+    id: str
+    name: str
+    email: str
+    initials: str
+
+
 class Organization(BaseModel):
     id: int
     name: str
@@ -320,6 +336,8 @@ class Organization(BaseModel):
     notes: str | None
     created_at: LocalDateTime
     updated_at: LocalDateTime
+    created_by: PersonRef | None
+    updated_by: PersonRef | None
 
 
 class OrganizationListItem(Organization):
@@ -362,6 +380,8 @@ class Contact(BaseModel):
     status: str
     created_at: LocalDateTime
     updated_at: LocalDateTime
+    created_by: PersonRef | None
+    updated_by: PersonRef | None
 
 
 class ContactDetail(Contact):
@@ -386,6 +406,8 @@ class Deal(BaseModel):
     is_late: bool
     created_at: LocalDateTime
     updated_at: LocalDateTime
+    created_by: PersonRef | None
+    updated_by: PersonRef | None
 
 
 class Activity(BaseModel):
@@ -402,6 +424,8 @@ class Activity(BaseModel):
     follow_up_done: bool
     created_at: LocalDateTime
     updated_at: LocalDateTime
+    created_by: PersonRef | None
+    updated_by: PersonRef | None
 
 
 class Totals(BaseModel):

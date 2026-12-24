@@ -1,11 +1,12 @@
 """Organization endpoints."""
 
 from fastapi import APIRouter, Response
-from sqlalchemy import case, delete, func, select, update
+from sqlalchemy import BigInteger, case, cast, delete, func, select, update
 
 from accountable import clock
+from accountable.auth import CurrentPerson
 from accountable.db import contacts, deals, organizations
-from accountable.routers import Conn, insert_row, not_found
+from accountable.routers import Conn, insert_row, join_who, not_found, who_columns, who_out
 from accountable.routers.deals import deal_summaries
 from accountable.rules import OPEN_STAGES
 from accountable.schemas import (
@@ -20,6 +21,11 @@ from accountable.schemas import (
 router = APIRouter(tags=["organizations"])
 
 
+def _total(value):
+    """A sum as a big integer: Postgres would return a decimal."""
+    return cast(func.sum(value), BigInteger)
+
+
 def _list_query():
     contact_counts = (
         select(contacts.c.organization_id.label("org_id"), func.count().label("contact_count"))
@@ -31,9 +37,9 @@ def _list_query():
     deal_figures = (
         select(
             deals.c.organization_id.label("org_id"),
-            func.sum(case((is_open, 1), else_=0)).label("open_deal_count"),
-            func.sum(case((is_open, deals.c.value_cents), else_=0)).label("open_value_cents"),
-            func.sum(case((deals.c.stage == "won", deals.c.value_cents), else_=0)).label(
+            _total(case((is_open, 1), else_=0)).label("open_deal_count"),
+            _total(case((is_open, deals.c.value_cents), else_=0)).label("open_value_cents"),
+            _total(case((deals.c.stage == "won", deals.c.value_cents), else_=0)).label(
                 "won_value_cents"
             ),
         )
@@ -47,37 +53,50 @@ def _list_query():
         func.coalesce(deal_figures.c.open_deal_count, 0).label("open_deal_count"),
         func.coalesce(deal_figures.c.open_value_cents, 0).label("open_value_cents"),
         func.coalesce(deal_figures.c.won_value_cents, 0).label("won_value_cents"),
+        *who_columns(),
     ).select_from(
-        organizations.outerjoin(
-            contact_counts, contact_counts.c.org_id == organizations.c.id
-        ).outerjoin(deal_figures, deal_figures.c.org_id == organizations.c.id)
+        join_who(
+            organizations.outerjoin(
+                contact_counts, contact_counts.c.org_id == organizations.c.id
+            ).outerjoin(deal_figures, deal_figures.c.org_id == organizations.c.id),
+            organizations,
+        )
     )
 
 
-def _get_row(conn, organization_id: int):
+def _get_row(conn, organization_id: int) -> dict:
     row = (
         conn.execute(_list_query().where(organizations.c.id == organization_id)).mappings().first()
     )
     if row is None:
         not_found()
-    return row
+    return who_out(dict(row))
 
 
 @router.get("/organizations", response_model=list[OrganizationListItem])
 def list_organizations(conn: Conn):
-    return conn.execute(_list_query().order_by(organizations.c.id)).mappings().all()
+    rows = conn.execute(_list_query().order_by(organizations.c.id)).mappings()
+    return [who_out(dict(row)) for row in rows]
 
 
 @router.post("/organizations", response_model=Organization, status_code=201)
-def create_organization(payload: OrganizationCreate, conn: Conn):
+def create_organization(payload: OrganizationCreate, conn: Conn, person: CurrentPerson):
     now = clock.now()
-    new_id = insert_row(conn, organizations, **payload.model_dump(), created_at=now, updated_at=now)
+    new_id = insert_row(
+        conn,
+        organizations,
+        **payload.model_dump(),
+        created_at=now,
+        updated_at=now,
+        created_by=person.id,
+        updated_by=person.id,
+    )
     return _get_row(conn, new_id)
 
 
 @router.get("/organizations/{organization_id}", response_model=OrganizationDetail)
 def get_organization(organization_id: int, conn: Conn):
-    row = dict(_get_row(conn, organization_id))
+    row = _get_row(conn, organization_id)
     row["contacts"] = (
         conn.execute(
             select(contacts.c.id, contacts.c.name, contacts.c.job_title, contacts.c.status)
@@ -92,14 +111,16 @@ def get_organization(organization_id: int, conn: Conn):
 
 
 @router.patch("/organizations/{organization_id}", response_model=Organization)
-def update_organization(organization_id: int, payload: OrganizationUpdate, conn: Conn):
+def update_organization(
+    organization_id: int, payload: OrganizationUpdate, conn: Conn, person: CurrentPerson
+):
     _get_row(conn, organization_id)
     fields = payload.model_dump(exclude_unset=True)
     if fields:
         conn.execute(
             update(organizations)
             .where(organizations.c.id == organization_id)
-            .values(**fields, updated_at=clock.now())
+            .values(**fields, updated_at=clock.now(), updated_by=person.id)
         )
     return _get_row(conn, organization_id)
 

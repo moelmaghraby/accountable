@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 import pytest
-from conftest import TODAY
+from conftest import MARIA, SAM, TODAY
 from fastapi.testclient import TestClient
 
 from accountable import rules
@@ -130,7 +130,8 @@ def test_failed_stage_rules_save_nothing(db_path, fixed_clock, make, monkeypatch
         raise RuntimeError("status change failed")
 
     monkeypatch.setattr(rules, "change_status", broken)
-    with TestClient(app, raise_server_exceptions=False) as failing:
+    signed_in = dict(make.client.headers)
+    with TestClient(app, raise_server_exceptions=False, headers=signed_in) as failing:
         response = failing.post(f"/api/deals/{a}/move", json={"stage": "won", "position": 0})
     assert response.status_code == 500
     assert make.get("/pipeline") == before
@@ -161,3 +162,28 @@ def test_response_totals_equal_pipeline(client, make):
 def test_bad_move_is_refused(client, make, body):
     deal = make.deal()
     assert client.post(f"/api/deals/{deal['id']}/move", json=body).status_code == 422
+
+
+def test_a_move_within_a_column_records_who_moved_it(make, as_person):
+    """RULE-17: a move is a change to the moved deal, and only to it."""
+    a, b, c = column_of(make, "proposal", 3)
+    before = {deal["id"]: deal for deal in make.get("/deals")}
+    as_person(MARIA)
+    moved = make.move(c, "proposal", 0)["deal"]
+    assert moved["updated_by"]["id"] == MARIA.id
+    assert moved["created_by"]["id"] == SAM.id
+    assert moved["updated_at"] > before[c]["updated_at"]
+    after = {deal["id"]: deal for deal in make.get("/deals")}
+    for closed_up in (a, b):
+        assert after[closed_up]["board_position"] != before[closed_up]["board_position"]
+        assert after[closed_up]["updated_by"]["id"] == SAM.id
+        assert after[closed_up]["updated_at"] == before[closed_up]["updated_at"]
+
+
+def test_a_move_to_another_column_records_who_moved_it(client, make, as_person):
+    (deal,) = column_of(make, "qualified", 1)
+    as_person(MARIA)
+    moved = make.move(deal, "proposal", 0)["deal"]
+    assert moved["updated_by"]["id"] == MARIA.id
+    (entry,) = client.get(f"/api/deals/{deal}/timeline").json()
+    assert entry["created_by"] == {"id": MARIA.id, "name": "Maria Lopez"}

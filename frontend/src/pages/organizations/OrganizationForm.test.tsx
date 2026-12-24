@@ -14,6 +14,8 @@ function organization(extra: Partial<Organization> = {}): Organization {
     notes: null,
     created_at: "",
     updated_at: "",
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }

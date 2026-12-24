@@ -9,15 +9,29 @@ import argparse
 import random
 import sys
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 
-from sqlalchemy import Connection, delete, insert, update
+from sqlalchemy import (
+    Connection,
+    Executable,
+    String,
+    delete,
+    func,
+    insert,
+    literal,
+    select,
+    update,
+)
+from sqlalchemy.engine import URL, make_url
 
-from accountable import clock, db, rules
-from accountable.db import activities, contacts, deals, organizations
+from accountable import clock, db, rules, settings
+from accountable.db import RECORD_TABLES, activities, contacts, deals, organizations
 
 SEED = 20261202
 
-PROMPT = "This deletes all your data and loads the sample data. Type yes to continue. "
+# The database npm run dev:local uses (RUN-5).
+LOCAL_DATABASE = Path("data") / "accountable.db"
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 ORGANIZATIONS = [
     ("Brightwater Analytics", "Software", "brightwater-analytics.com"),
@@ -648,16 +662,38 @@ def build_large(today: date) -> Builder:
     return b
 
 
+def id_sequence_resets(dialect_name: str) -> list[Executable]:
+    """The sample data sets its own ids, so Postgres's id sequences have to be moved past
+    the highest one, or the next record added would get an id that's taken. SQLite works
+    out the next id from the table itself."""
+    if dialect_name != "postgresql":
+        return []
+    return [
+        select(
+            func.setval(
+                # Table and column names are quoted_name, whose type literal() can't infer.
+                func.pg_get_serial_sequence(literal(table.name, String), literal("id", String)),
+                func.coalesce(func.max(table.c.id), 0) + 1,
+                False,
+            )
+        )
+        for table in RECORD_TABLES
+    ]
+
+
 def load(conn: Connection, large: bool = False) -> Builder:
-    """Insert the sample data into empty tables."""
+    """Insert the sample data into empty tables. No one is recorded as adding it (WHO-2)."""
     today = clock.today()
     builder = build_large(today) if large else build_standard(today)
     builder.insert(conn)
+    for statement in id_sequence_resets(conn.dialect.name):
+        conn.execute(statement)
     return builder
 
 
 def reset(conn: Connection, large: bool = False) -> Builder:
-    """Delete every row and load the sample data, in the caller's one transaction."""
+    """Delete every record and load the sample data, in the caller's one transaction.
+    The people are kept (decision 20)."""
     # Unlink first, so the deletes don't depend on the order of the cascades.
     conn.execute(update(deals).values(main_contact_id=None, organization_id=None))
     for table in (activities, deals, contacts, organizations):
@@ -665,7 +701,26 @@ def reset(conn: Connection, large: bool = False) -> Builder:
     return load(conn, large)
 
 
-def main(argv: list[str] | None = None) -> int:
+def question(url: URL, local: bool) -> str:
+    """Names the database being reset: its file, or its host, never its password (SEED-4)."""
+    if local:
+        where = LOCAL_DATABASE.as_posix()
+    elif url.get_backend_name() == "sqlite":
+        where = url.database
+    else:
+        where = f"the shared database at {url.host}, for everyone on the team,"
+    return f"This deletes all the data in {where} and loads the sample data. Type yes to continue. "
+
+
+def _confirmed(prompt: str) -> bool:
+    try:
+        answer = input(prompt)
+    except EOFError:
+        answer = ""
+    return answer.strip().lower() == "yes"
+
+
+def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="npm run seed", description="Reset Accountable to the sample data."
     )
@@ -673,19 +728,34 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--large", action="store_true", help="load the large data set for speed checks"
     )
-    args = parser.parse_args(argv)
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help=f"reset {LOCAL_DATABASE.as_posix()}, the database npm run dev:local uses",
+    )
+    return parser.parse_args(argv)
 
-    if not args.yes:
-        try:
-            answer = input(PROMPT)
-        except EOFError:
-            answer = ""
-        if answer.strip().lower() != "yes":
-            print("Nothing was changed.")
-            return 0
 
-    db.migrate()
-    with db.get_engine().begin() as conn:
+def _database_url(local: bool) -> URL:
+    if local:
+        return make_url(f"sqlite:///{REPO_ROOT / LOCAL_DATABASE}")
+    return settings.database_url()
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse(argv)
+    try:
+        url = _database_url(args.local)
+    except settings.SettingsError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    if not args.yes and not _confirmed(question(url, args.local)):
+        print("Nothing was changed.")
+        return 0
+
+    with db.engine_for(url).begin() as conn:
+        db.migrate(conn)
         builder = reset(conn, large=args.large)
     print(
         f"Loaded the {'large' if args.large else 'standard'} sample data: "

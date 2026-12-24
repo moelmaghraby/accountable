@@ -66,6 +66,22 @@
   color: var(--ink-muted);
 }
 
+/* The linked record and who added the entry, on one line: whitespace between them is for
+   copied text and screen readers, and the gap does the spacing. */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  min-width: 0;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.addedBy {
+  overflow-wrap: anywhere;
+}
+
 .link {
   display: inline-flex;
   align-items: center;

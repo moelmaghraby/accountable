@@ -3,7 +3,7 @@
 from datetime import date
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, and_, func, select
+from sqlalchemy import BigInteger, Connection, and_, cast, extract, func, select
 
 from accountable import clock, rules
 from accountable.db import activities, deals
@@ -30,9 +30,14 @@ def _closed_between(stage: str, start: date, end: date):
     return and_(deals.c.stage == stage, deals.c.closed_at >= start, deals.c.closed_at < end)
 
 
+def _total(value):
+    """A sum of money as a big integer: Postgres would return a decimal."""
+    return cast(func.sum(value), BigInteger)
+
+
 def _sum_value(conn: Connection, condition) -> tuple[int, int]:
     row = conn.execute(
-        select(func.coalesce(func.sum(deals.c.value_cents), 0), func.count()).where(condition)
+        select(func.coalesce(_total(deals.c.value_cents), 0), func.count()).where(condition)
     ).one()
     return int(row[0]), int(row[1])
 
@@ -54,9 +59,9 @@ def build_dashboard(conn: Connection) -> dict:
         for row in conn.execute(
             select(
                 deals.c.stage,
-                func.sum(deals.c.value_cents).label("value"),
+                _total(deals.c.value_cents).label("value"),
                 func.count().label("count"),
-                func.sum(deals.c.value_cents * deals.c.probability).label("weighted"),
+                _total(deals.c.value_cents * deals.c.probability).label("weighted"),
             )
             .where(deals.c.stage.in_(OPEN_STAGES))
             .group_by(deals.c.stage)
@@ -79,22 +84,25 @@ def build_dashboard(conn: Connection) -> dict:
     _, lost_count = _sum_value(conn, _closed_between("lost", window_start, next_month))
 
     # 12 months of revenue won and deals won, zeros where nothing was won.
-    month_key = func.strftime("%Y-%m", deals.c.closed_at)
+    # extract() rather than SQLite's strftime, which Postgres doesn't have.
+    year = extract("year", deals.c.closed_at)
+    month = extract("month", deals.c.closed_at)
     monthly = {
-        row.month: row
+        (int(row.year), int(row.month)): row
         for row in conn.execute(
             select(
-                month_key.label("month"),
-                func.sum(deals.c.value_cents).label("revenue"),
+                year.label("year"),
+                month.label("month"),
+                _total(deals.c.value_cents).label("revenue"),
                 func.count().label("count"),
             )
             .where(_closed_between("won", window_start, next_month))
-            .group_by(month_key)
+            .group_by(year, month)
         )
     }
     months = []
     for start in rules.month_starts(today):
-        row = monthly.get(start.strftime("%Y-%m"))
+        row = monthly.get((start.year, start.month))
         months.append(
             {
                 "month": start,

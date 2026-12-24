@@ -19,6 +19,7 @@ import {
   RecordLayout,
 } from "../../components/RecordLayout";
 import { TimelinePanel } from "../../components/Timeline";
+import { WhoAdded } from "../../components/WhoAdded";
 import { DealForm } from "../deals/DealForm";
 import { NotFoundPage } from "../NotFoundPage";
 import { ContactForm } from "./ContactForm";
@@ -81,6 +82,7 @@ export function ContactPage() {
               Delete
             </Button>
           </DetailsActions>
+          <WhoAdded record={person} />
         </Panel>
       }
     >
