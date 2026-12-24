@@ -1,7 +1,9 @@
-# gitleaks' default rules, plus one exception: the git-ignored .env, where your own keys live.
+# gitleaks' default rules, plus two exceptions, both git-ignored so they never reach git:
+# the .env at the repo root, where your own keys live, and frontend/dist, the built
+# frontend, which carries the Supabase publishable key the browser needs (it's public).
 [extend]
 useDefault = true
 
 [allowlist]
-description = "The git-ignored .env at the repo root"
-paths = ['''^\.env$''']
+description = "The git-ignored .env at the repo root, and the git-ignored built frontend"
+paths = ['''^\.env$''', '''^frontend/dist/''']

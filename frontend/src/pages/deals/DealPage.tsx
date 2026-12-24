@@ -18,6 +18,7 @@ import {
   RecordLayout,
 } from "../../components/RecordLayout";
 import { TimelinePanel } from "../../components/Timeline";
+import { WhoAdded } from "../../components/WhoAdded";
 import { formatShortDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import { NotFoundPage } from "../NotFoundPage";
@@ -91,6 +92,7 @@ export function DealPage() {
               Delete
             </Button>
           </DetailsActions>
+          <WhoAdded record={d} />
         </Panel>
       }
     >

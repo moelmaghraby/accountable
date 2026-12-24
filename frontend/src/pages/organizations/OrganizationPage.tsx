@@ -20,6 +20,7 @@ import {
   LinkedList,
   RecordLayout,
 } from "../../components/RecordLayout";
+import { WhoAdded } from "../../components/WhoAdded";
 import { formatMoney } from "../../lib/money";
 import { ContactForm } from "../contacts/ContactForm";
 import { DealForm } from "../deals/DealForm";
@@ -87,6 +88,7 @@ export function OrganizationPage() {
               Delete
             </Button>
           </DetailsActions>
+          <WhoAdded record={org} />
         </Panel>
       }
     >

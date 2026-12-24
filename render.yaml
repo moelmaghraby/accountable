@@ -1,0 +1,27 @@
+# Accountable on Render's free plan: one web service where FastAPI serves the built frontend and
+# the API, and runs the migrations as it starts (DEPLOY-1). Python comes from .python-version, and
+# uv is there because uv.lock is. The secret settings are entered in Render's dashboard, never
+# here (DEPLOY-2).
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: npm ci --no-audit --no-fund && npm run build && uv sync --frozen --no-dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Stops the build at npm ci, with a clear message, if Render's Node is older than 24.
+      - key: NPM_CONFIG_ENGINE_STRICT
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      # The team's time zone (decision 7), such as Europe/London.
+      - key: TZ
+        sync: false

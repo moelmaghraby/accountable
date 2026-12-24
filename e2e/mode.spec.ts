@@ -2,7 +2,7 @@
 // that follow the mode (MODE-1 to MODE-3) or stay the same in the Midnight panel (decision 13).
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { api, reseed, startInMode } from "./helpers";
+import { api, reseed, signIn, SAM, startInMode } from "./helpers";
 import { readStyle } from "./colors";
 
 test.beforeAll(() => reseed());
@@ -107,7 +107,8 @@ test("with storage blocked, the button still switches the mode", async ({ page }
       throw new DOMException("Storage is blocked", "SecurityError");
     };
   });
-  await page.goto("/deals");
+  // With storage blocked, the saved session can't be read, so sign in for this visit.
+  await signIn(page, SAM, "/deals");
   await modeButton(page).click();
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
   await expect(modeButton(page)).toHaveText("Light mode");

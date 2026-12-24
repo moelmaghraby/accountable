@@ -1,9 +1,9 @@
 import { Briefcase, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useDelete } from "../api/queries";
-import type { Activity } from "../api/types";
+import type { Activity, PersonRef } from "../api/types";
 import { formatDateTime, formatShortDate, timeAgo } from "../lib/dates";
 import { ActivityDialog, type ActivityParent } from "./ActivityDialog";
 import { ACTIVITY_ICONS, ACTIVITY_LABELS, ACTIVITY_TINTS } from "./activityIcons";
@@ -85,12 +85,18 @@ function TimelineEntry({
       </span>
       <div className={styles.body}>
         <p className={styles.description}>{entry.description}</p>
-        {showDealLink && entry.deal && (
-          <Link to={`/deals/${entry.deal.id}`} className={styles.link}>
-            <Briefcase size={14} aria-hidden />
-            {entry.deal.name}
-          </Link>
-        )}
+        <EntrySource
+          link={
+            showDealLink &&
+            entry.deal && (
+              <Link to={`/deals/${entry.deal.id}`} className={styles.link}>
+                <Briefcase size={14} aria-hidden />
+                {entry.deal.name}
+              </Link>
+            )
+          }
+          addedBy={entry.created_by}
+        />
         {entry.follow_up_date && (
           <div className={styles.followUp}>
             <span className="muted">
@@ -122,6 +128,26 @@ function TimelineEntry({
         )}
       </div>
     </li>
+  );
+}
+
+/**
+ * Under an entry's description: the record it belongs to, linked, then " · " and who added
+ * the entry, or the name alone. Sample entries have no one, so no name (ACT-2, DASH-5, WHO-1).
+ */
+export function EntrySource({ link, addedBy }: { link: ReactNode; addedBy: PersonRef | null }) {
+  if (!link && !addedBy) return null;
+  return (
+    <div className={styles.source}>
+      {link}
+      {link && addedBy && (
+        <>
+          {" "}
+          <span aria-hidden="true">·</span>{" "}
+        </>
+      )}
+      {addedBy && <span className={styles.addedBy}>{addedBy.name}</span>}
+    </div>
   );
 }
 

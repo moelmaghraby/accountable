@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Toaster } from "sonner";
 import { vi } from "vitest";
 import type { Activity } from "../api/types";
-import { activity } from "../test/factories";
+import { activity, MARIA, SAM } from "../test/factories";
 import { mockFetch, renderWithProviders } from "../test/render";
 import { Timeline, TimelinePanel } from "./Timeline";
 
@@ -36,6 +36,73 @@ test("a deal entry on a contact's timeline links to the deal", () => {
     }),
   ]);
   expect(screen.getByRole("link", { name: "Fleet upgrade" })).toHaveAttribute("href", "/deals/7");
+});
+
+test("an entry names who added it after the linked deal (ACT-2, WHO-1)", () => {
+  renderTimeline([
+    activity({
+      contact_id: null,
+      contact: null,
+      deal_id: 7,
+      deal: { id: 7, name: "Fleet upgrade" },
+      created_by: MARIA,
+      updated_by: MARIA,
+    }),
+  ]);
+  const link = screen.getByRole("link", { name: "Fleet upgrade" });
+  const source = link.parentElement;
+  expect(source).toHaveTextContent(/^Fleet upgrade · Maria Lopez$/);
+  expect(within(screen.getByRole("listitem")).getByText("Maria Lopez")).toBeVisible();
+});
+
+test("with no linked deal, an entry shows the name alone (ACT-2)", () => {
+  renderTimeline(
+    [
+      activity({ description: "Called about the renewal", created_by: SAM }),
+      activity({
+        deal_id: 7,
+        deal: { id: 7, name: "Fleet upgrade" },
+        description: "Sent the contract",
+        created_by: SAM,
+      }),
+    ],
+    { showDealLinks: false },
+  );
+  const [own, fromDeal] = screen.getAllByRole("listitem");
+  expect(within(own).getByText("Sam Lee")).toBeInTheDocument();
+  expect(own).not.toHaveTextContent("·");
+  expect(within(fromDeal).queryByRole("link", { name: "Fleet upgrade" })).not.toBeInTheDocument();
+  expect(fromDeal).toHaveTextContent(/Sent the contract\s*Sam Lee/);
+});
+
+test("system entries name who made the change too (WHO-1)", () => {
+  renderTimeline([
+    activity({
+      kind: "stage_change",
+      is_system: true,
+      description: "Moved from Proposal to Negotiation",
+      created_by: MARIA,
+    }),
+  ]);
+  expect(within(screen.getByRole("listitem")).getByText("Maria Lopez")).toBeInTheDocument();
+});
+
+test("sample entries show no name (WHO-2)", () => {
+  renderTimeline([
+    activity({ description: "From the sample data" }),
+    activity({
+      description: "Sample entry on a deal",
+      deal_id: 7,
+      deal: { id: 7, name: "Fleet upgrade" },
+    }),
+  ]);
+  const [own, fromDeal] = screen.getAllByRole("listitem");
+  expect(own).toHaveTextContent(/^Call\s*From the sample data/);
+  expect(own).not.toHaveTextContent("·");
+  expect(screen.getByRole("link", { name: "Fleet upgrade" }).parentElement).toHaveTextContent(
+    /^Fleet upgrade$/,
+  );
+  expect(fromDeal).not.toHaveTextContent("·");
 });
 
 test("system entries have no actions; user entries do", () => {

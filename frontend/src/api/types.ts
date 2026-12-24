@@ -10,6 +10,20 @@ export interface Ref {
   name: string;
 }
 
+/** Who added or last changed a record: their id and the name shown for them (RULE-17). */
+export interface PersonRef {
+  id: string;
+  name: string;
+}
+
+/** Who added a record and who last changed it. Both are null for the sample data (WHO-2). */
+export interface Authored {
+  created_at: string;
+  updated_at: string;
+  created_by: PersonRef | null;
+  updated_by: PersonRef | null;
+}
+
 export interface Organization {
   id: number;
   name: string;
@@ -18,6 +32,8 @@ export interface Organization {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  created_by: PersonRef | null;
+  updated_by: PersonRef | null;
 }
 
 export interface OrganizationListItem extends Organization {
@@ -60,6 +76,8 @@ export interface Contact {
   status: Status;
   created_at: string;
   updated_at: string;
+  created_by: PersonRef | null;
+  updated_by: PersonRef | null;
 }
 
 export interface ContactDetail extends Contact {
@@ -84,6 +102,8 @@ export interface Deal {
   is_late: boolean;
   created_at: string;
   updated_at: string;
+  created_by: PersonRef | null;
+  updated_by: PersonRef | null;
 }
 
 export interface Activity {
@@ -100,6 +120,8 @@ export interface Activity {
   follow_up_done: boolean;
   created_at: string;
   updated_at: string;
+  created_by: PersonRef | null;
+  updated_by: PersonRef | null;
 }
 
 export interface Totals {

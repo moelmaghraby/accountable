@@ -1,14 +1,14 @@
 """The sample data and the seed command (SEED-1 to SEED-5)."""
 
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from conftest import TODAY
-from sqlalchemy import func, select
+from sqlalchemy import func, insert, select
 
 from accountable import db, rules, seed
-from accountable.db import activities, contacts, deals, organizations
+from accountable.db import activities, contacts, deals, organizations, people
 from accountable.routers.dashboard import build_dashboard
 
 
@@ -24,12 +24,16 @@ def rows(conn, table):
 
 def test_standard_counts(seeded):
     orgs = rows(seeded, organizations)
-    people = rows(seeded, contacts)
+    all_contacts = rows(seeded, contacts)
     all_deals = rows(seeded, deals)
     assert len(orgs) == 12
     assert len({o["industry"] for o in orgs}) >= 6
-    assert len(people) == 40
-    assert Counter(c["status"] for c in people) == {"lead": 16, "qualified": 12, "customer": 12}
+    assert len(all_contacts) == 40
+    assert Counter(c["status"] for c in all_contacts) == {
+        "lead": 16,
+        "qualified": 12,
+        "customer": 12,
+    }
     assert len(all_deals) == 40
     assert Counter(d["stage"] for d in all_deals) == {
         "new": 6,
@@ -162,14 +166,69 @@ def test_command_without_yes_does_nothing_unless_yes(client, monkeypatch, capsys
     assert "Nothing was changed." in capsys.readouterr().out
 
 
-def test_command_prompt_text(client, monkeypatch):
+def test_command_question_names_the_test_database(client, db_path, monkeypatch):
     prompts = []
     monkeypatch.setattr("builtins.input", lambda prompt: prompts.append(prompt) or "yes")
     seed.main([])
     assert prompts == [
-        "This deletes all your data and loads the sample data. Type yes to continue. "
+        f"This deletes all the data in {db_path} and loads the sample data. Type yes to continue. "
     ]
     assert len(client.get("/api/organizations").json()) == 12
+
+
+def test_command_question_names_the_shared_host_never_the_password(monkeypatch, capsys):
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql://postgres.abcd:s3cret-pass@aws-0-eu-west-1.pooler.supabase.com:5432/postgres",
+    )
+    prompts = []
+    monkeypatch.setattr("builtins.input", lambda prompt: prompts.append(prompt) or "no")
+    assert seed.main([]) == 0
+    assert prompts == [
+        (
+            "This deletes all the data in the shared database at "
+            "aws-0-eu-west-1.pooler.supabase.com, for everyone on the team, "
+            "and loads the sample data. Type yes to continue. "
+        )
+    ]
+    assert "s3cret-pass" not in capsys.readouterr().out
+
+
+def test_command_local_question_names_the_local_file(monkeypatch):
+    # Answering no, so the developer's own data/accountable.db is never touched.
+    prompts = []
+    monkeypatch.setattr("builtins.input", lambda prompt: prompts.append(prompt) or "no")
+    assert seed.main(["--local"]) == 0
+    assert prompts == [
+        (
+            "This deletes all the data in data/accountable.db and loads the sample data. "
+            "Type yes to continue. "
+        )
+    ]
+
+
+def test_command_without_database_url_names_it(monkeypatch, capsys):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert seed.main(["--yes"]) == 1
+    assert "DATABASE_URL" in capsys.readouterr().err
+
+
+def test_reset_keeps_people(seeded):
+    person = {
+        "id": "someone",
+        "email": "someone@example.com",
+        "display_name": "Someone",
+        "created_at": datetime(2026, 12, 1, 9),
+        "updated_at": datetime(2026, 12, 1, 9),
+    }
+    seeded.execute(insert(people), person)
+    seed.reset(seeded)
+    assert rows(seeded, people) == [person]
+
+
+def test_no_one_is_recorded_on_the_sample_data(seeded):
+    for table in db.RECORD_TABLES:
+        assert all(r["created_by"] is None and r["updated_by"] is None for r in rows(seeded, table))
 
 
 def test_command_with_yes_replaces_all_data(client, conn):

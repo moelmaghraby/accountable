@@ -1,5 +1,6 @@
 // Starts the backend for the end-to-end tests on a fresh test database in e2e/.tmp/,
 // so each run begins from new sample data and never touches the user's database.
+// playwright.config.ts gives it the stand-in sign-in's settings.
 import { mkdirSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -19,7 +20,8 @@ const child = spawn(
   ["run", "--frozen", "uvicorn", "accountable.main:app", "--host", "127.0.0.1", "--port", port],
   {
     cwd: root,
-    env: { ...process.env, ACCOUNTABLE_DB_PATH: dbPath },
+    // Relative to the repo root, so it's the file removed above.
+    env: { ...process.env, DATABASE_URL: "sqlite:///e2e/.tmp/accountable.db" },
     stdio: "inherit",
     shell: process.platform === "win32",
   },

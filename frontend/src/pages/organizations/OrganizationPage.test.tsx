@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { OrganizationDetail } from "../../api/types";
+import { MARIA, SAM } from "../../test/factories";
 import { jsonResponse, mockFetch, renderWithProviders } from "../../test/render";
 import { OrganizationPage } from "./OrganizationPage";
 
@@ -11,8 +12,10 @@ function organizationDetail(extra: Partial<OrganizationDetail> = {}): Organizati
     website: null,
     industry: null,
     notes: null,
-    created_at: "",
-    updated_at: "",
+    created_at: "2026-12-03T10:00:00+00:00",
+    updated_at: "2026-12-03T10:00:00+00:00",
+    created_by: null,
+    updated_by: null,
     contact_count: 0,
     open_deal_count: 0,
     open_value_cents: 0,
@@ -106,6 +109,28 @@ test("an organization with nothing set says so, and has no contacts or deals yet
   expect(
     screen.getByText("No deals with Brightwater Analytics yet. Add a deal to start tracking it."),
   ).toBeVisible();
+});
+
+test("its details end with who added it and who last changed it (ORG-2, WHO-1)", async () => {
+  renderOrganization({
+    "GET /organizations/1": () =>
+      organizationDetail({
+        created_by: MARIA,
+        updated_by: SAM,
+        updated_at: "2026-12-05T11:30:00+00:00",
+      }),
+  });
+  const heading = await screen.findByRole("heading", { name: "Brightwater Analytics" });
+  const details = heading.closest("section");
+  expect(details?.lastElementChild).toHaveTextContent(
+    /^Added by Maria Lopez on 3 Dec 2026\s*Last changed by Sam Lee on 5 Dec 2026$/,
+  );
+});
+
+test("sample data says when it was added, with no name (WHO-2)", async () => {
+  renderOrganization({ "GET /organizations/1": () => organizationDetail() });
+  const heading = await screen.findByRole("heading", { name: "Brightwater Analytics" });
+  expect(heading.closest("section")?.lastElementChild).toHaveTextContent(/^Added on 3 Dec 2026$/);
 });
 
 test("an organization that doesn't exist shows Not found", async () => {

@@ -1,7 +1,8 @@
 """Business rules from spec section 3.
 
 The pure functions at the top have no database access. The functions below them
-take a connection and run inside the request's one transaction.
+take a connection and run inside the request's one transaction, and the id of the
+person making the change, so what they write is recorded against them (RULE-17).
 """
 
 from collections.abc import Iterable
@@ -100,7 +101,7 @@ def board_cutoff(today: date) -> date:
 
 
 def _write_activity(
-    conn: Connection, kind: str, description: str, *, contact_id=None, deal_id=None
+    conn: Connection, kind: str, description: str, person_id: str, *, contact_id=None, deal_id=None
 ) -> None:
     now = clock.now()
     conn.execute(
@@ -114,11 +115,13 @@ def _write_activity(
             follow_up_done=False,
             created_at=now,
             updated_at=now,
+            created_by=person_id,
+            updated_by=person_id,
         )
     )
 
 
-def change_status(conn: Connection, contact_id: int, new_status: str) -> bool:
+def change_status(conn: Connection, contact_id: int, new_status: str, person_id: str) -> bool:
     """RULE-6 and decision 5: change a contact's status and write the timeline entry.
 
     Returns True if the status changed.
@@ -131,27 +134,30 @@ def change_status(conn: Connection, contact_id: int, new_status: str) -> bool:
     conn.execute(
         update(contacts)
         .where(contacts.c.id == contact_id)
-        .values(status=new_status, updated_at=clock.now())
+        .values(status=new_status, updated_at=clock.now(), updated_by=person_id)
     )
     _write_activity(
         conn,
         "status_change",
         f"Status changed from {STATUS_LABELS[old_status]} to {STATUS_LABELS[new_status]}",
+        person_id,
         contact_id=contact_id,
     )
     return True
 
 
-def make_customer_if_won(conn: Connection, deal_id: int) -> None:
+def make_customer_if_won(conn: Connection, deal_id: int, person_id: str) -> None:
     """RULE-6: a won deal makes its main contact a customer."""
     contact_id = conn.execute(
         select(deals.c.main_contact_id).where(deals.c.id == deal_id)
     ).scalar_one()
     if contact_id is not None:
-        change_status(conn, contact_id, "customer")
+        change_status(conn, contact_id, "customer", person_id)
 
 
-def change_stage(conn: Connection, deal_id: int, new_stage: str, given: dict | None = None) -> None:
+def change_stage(
+    conn: Connection, deal_id: int, new_stage: str, person_id: str, given: dict | None = None
+) -> None:
     """RULE-2 to RULE-6 for a deal whose stage changes.
 
     `given` holds the other fields saved in the same request. A probability or
@@ -162,7 +168,7 @@ def change_stage(conn: Connection, deal_id: int, new_stage: str, given: dict | N
     if old_stage == new_stage:
         return
 
-    values: dict = {"stage": new_stage, "updated_at": clock.now()}
+    values: dict = {"stage": new_stage, "updated_at": clock.now(), "updated_by": person_id}
     # RULE-2: the new stage's usual probability, unless one was given in the same save.
     if given.get("probability") is None:
         values["probability"] = usual_probability(new_stage)
@@ -181,11 +187,12 @@ def change_stage(conn: Connection, deal_id: int, new_stage: str, given: dict | N
         conn,
         "stage_change",
         f"Moved from {STAGE_LABELS[old_stage]} to {STAGE_LABELS[new_stage]}",
+        person_id,
         deal_id=deal_id,
     )
     # RULE-6
     if new_stage == "won":
-        make_customer_if_won(conn, deal_id)
+        make_customer_if_won(conn, deal_id, person_id)
 
 
 def _visible_condition(stage: str, today: date):
@@ -220,18 +227,26 @@ def _column_ids(
 
 
 def _write_positions(conn: Connection, ids: list[int]) -> None:
+    # Only the position: other cards closing up or making room isn't a change to them (RULE-17).
     for position, deal_id in enumerate(ids):
         conn.execute(update(deals).where(deals.c.id == deal_id).values(board_position=position))
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, position: int) -> None:
+def move_deal(conn: Connection, deal_id: int, stage: str, position: int, person_id: str) -> None:
     """RULE-14: put a deal at `position` among the visible cards of `stage`'s column."""
     today = clock.today()
     old_stage = conn.execute(select(deals.c.stage).where(deals.c.id == deal_id)).scalar_one()
 
     # The stage rules first, so a Won or Lost card is dated today and counts as visible.
     if old_stage != stage:
-        change_stage(conn, deal_id, stage)
+        change_stage(conn, deal_id, stage, person_id)
+    else:
+        # A move within the column is still a change to the deal (RULE-17).
+        conn.execute(
+            update(deals)
+            .where(deals.c.id == deal_id)
+            .values(updated_at=clock.now(), updated_by=person_id)
+        )
 
     visible, hidden = _column_ids(conn, stage, today, exclude=deal_id)
     position = max(0, min(position, len(visible)))

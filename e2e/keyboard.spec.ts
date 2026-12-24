@@ -1,7 +1,16 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { contrast } from "./colors";
-import { api, expectToast, reseed, startInMode, unique } from "./helpers";
+import {
+  api,
+  expectToast,
+  REFUSED_REQUEST,
+  reseed,
+  SIGN_IN_STATES,
+  SIGNED_OUT,
+  startInMode,
+  unique,
+} from "./helpers";
 
 test.beforeAll(() => reseed());
 
@@ -134,6 +143,33 @@ for (const mode of ["light", "dark"] as const) {
     }
   });
 }
+
+// The sign-in screen's fields and button, in each of its states (AUTH-2, AUTH-5, RUN-5).
+test.describe("the sign-in screen", () => {
+  test.use({ storageState: SIGNED_OUT });
+
+  for (const mode of ["light", "dark"] as const) {
+    test(`every focused element shows a ring that stands out by 3:1, in each of its states, in ${mode} mode`, async ({ page, allowConsole }) => {
+      allowConsole(REFUSED_REQUEST);
+      await startInMode(page, mode);
+      for (const [state, reach] of SIGN_IN_STATES) {
+        await test.step(state, async () => {
+          await reach(page);
+          const focused = new Set<string>();
+          for (let i = 0; i < 6; i++) {
+            await page.keyboard.press("Tab");
+            if (await page.evaluate(() => document.activeElement === document.body)) continue;
+            const { what, shown, ring, behind } = await page.locator(":focus").evaluate(readRing);
+            focused.add(await page.locator(":focus").evaluate((node) => node.id || node.textContent));
+            expect(shown, `no focus ring on ${what} (${state})`).toBe(true);
+            expect(contrast(ring, behind), `${what} (${state}): ring ${ring} on ${behind}`).toBeGreaterThanOrEqual(3);
+          }
+          expect(focused.size, `the fields and the button take focus (${state})`).toBeGreaterThanOrEqual(3);
+        });
+      }
+    });
+  }
+});
 
 /** Focus `target` from the keyboard, so it shows its ring, and read the ring. */
 async function focusAndReadRing(page: Page, target: Locator) {

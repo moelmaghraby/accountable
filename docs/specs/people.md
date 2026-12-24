@@ -40,7 +40,8 @@ A person who has signed in. Accountable keeps its own copy of each person it has
   | Password empty | Enter your password |
   | Wrong email or password | That email and password don't match. Try again. |
   | Too many attempts | Too many attempts. Wait a minute, then try again. |
-  | Supabase can't be reached | Couldn't reach the sign-in service. Check your internet connection and try again. |
+  | Supabase can't be reached, or answers with a server error | Couldn't reach the sign-in service. Check your internet connection and try again. |
+  | Any other failure | Couldn't sign in. Try again. |
 
   The field messages show under their fields, as in [Forms](app.md#forms). The others show above the fields; after one, the password is cleared and focus goes to it. The wrong-password message never says which of the two was wrong.
 - **AUTH-3** Once signed in, a person stays signed in in that browser, across refreshes, restarts and days, until they sign out or Supabase ends their session. The session renews itself while the app is open. Every tab in the browser shares it.

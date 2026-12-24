@@ -1,4 +1,6 @@
-"""Timelines (RULE-8)."""
+"""Timelines (RULE-8), and who added each entry (WHO-1)."""
+
+from conftest import MARIA, SAM
 
 
 def ids(entries):
@@ -40,3 +42,15 @@ def test_ties_broken_by_id(client, make):
     a = make.activity(contact_id=contact["id"], occurred_at="2026-11-10T10:00")
     b = make.activity(contact_id=contact["id"], occurred_at="2026-11-10T10:00")
     assert ids(client.get(f"/api/contacts/{contact['id']}/timeline").json()) == [b["id"], a["id"]]
+
+
+def test_entries_carry_who_added_them_system_entries_included(client, make, as_person):
+    contact = make.contact(status="lead")
+    note = make.activity(contact_id=contact["id"], occurred_at="2026-11-10T10:00")
+    as_person(MARIA)
+    make.patch("contacts", contact["id"], status="qualified")
+    timeline = client.get(f"/api/contacts/{contact['id']}/timeline").json()
+    by_id = {entry["id"]: entry for entry in timeline}
+    assert by_id[note["id"]]["created_by"] == {"id": SAM.id, "name": "Sam Lee"}
+    (system,) = [entry for entry in timeline if entry["is_system"]]
+    assert system["created_by"] == {"id": MARIA.id, "name": "Maria Lopez"}

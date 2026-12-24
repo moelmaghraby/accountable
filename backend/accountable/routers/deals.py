@@ -6,8 +6,17 @@ from fastapi import APIRouter, Response
 from sqlalchemy import Connection, and_, case, delete, func, or_, select, update
 
 from accountable import clock, rules
+from accountable.auth import CurrentPerson
 from accountable.db import activities, contacts, deals, organizations
-from accountable.routers import Conn, check_links, insert_row, not_found
+from accountable.routers import (
+    Conn,
+    check_links,
+    insert_row,
+    join_who,
+    not_found,
+    who_columns,
+    who_out,
+)
 from accountable.routers.activities import timeline_query
 from accountable.rules import CLOSED_STAGES, OPEN_STAGES, STAGES
 from accountable.schemas import (
@@ -33,15 +42,19 @@ def deal_query():
         deals,
         organizations.c.name.label("organization_name"),
         main_contacts.c.name.label("main_contact_name"),
+        *who_columns(),
     ).select_from(
-        deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-            main_contacts, deals.c.main_contact_id == main_contacts.c.id
+        join_who(
+            deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
+                main_contacts, deals.c.main_contact_id == main_contacts.c.id
+            ),
+            deals,
         )
     )
 
 
 def deal_out(row, today: date) -> dict:
-    deal = dict(row)
+    deal = who_out(dict(row))
     deal["is_late"] = rules.is_late(deal["stage"], deal["close_date"], today)
     deal["expected_cents"] = rules.expected_from_sum(deal["value_cents"] * deal["probability"])
     return deal
@@ -91,7 +104,7 @@ def list_deals(conn: Conn):
 
 
 @router.post("/deals", response_model=Deal, status_code=201)
-def create_deal(payload: DealCreate, conn: Conn):
+def create_deal(payload: DealCreate, conn: Conn, person: CurrentPerson):
     fields = payload.model_dump()
     check_links(conn, fields)
     stage = fields["stage"]
@@ -102,10 +115,19 @@ def create_deal(payload: DealCreate, conn: Conn):
         fields["close_date"] = fields["close_date"] or clock.today()
         fields["closed_at"] = fields["close_date"]
     now = clock.now()
-    new_id = insert_row(conn, deals, **fields, board_position=0, created_at=now, updated_at=now)
+    new_id = insert_row(
+        conn,
+        deals,
+        **fields,
+        board_position=0,
+        created_at=now,
+        updated_at=now,
+        created_by=person.id,
+        updated_by=person.id,
+    )
     rules.insert_at_top(conn, new_id, stage)  # RULE-14
     if stage == "won":
-        rules.make_customer_if_won(conn, new_id)  # RULE-6
+        rules.make_customer_if_won(conn, new_id, person.id)  # RULE-6
     return get_deal(conn, new_id)
 
 
@@ -115,7 +137,7 @@ def read_deal(deal_id: int, conn: Conn):
 
 
 @router.patch("/deals/{deal_id}", response_model=Deal)
-def update_deal(deal_id: int, payload: DealUpdate, conn: Conn):
+def update_deal(deal_id: int, payload: DealUpdate, conn: Conn, person: CurrentPerson):
     current = get_deal(conn, deal_id)
     fields = payload.model_dump(exclude_unset=True)
     check_links(conn, fields)
@@ -131,11 +153,13 @@ def update_deal(deal_id: int, payload: DealUpdate, conn: Conn):
         if not stage_changed and new_stage in CLOSED_STAGES and "close_date" in fields:
             values["closed_at"] = fields["close_date"]
         conn.execute(
-            update(deals).where(deals.c.id == deal_id).values(**values, updated_at=clock.now())
+            update(deals)
+            .where(deals.c.id == deal_id)
+            .values(**values, updated_at=clock.now(), updated_by=person.id)
         )
 
     if stage_changed:
-        rules.change_stage(conn, deal_id, new_stage, given=fields)  # RULE-2 to RULE-6
+        rules.change_stage(conn, deal_id, new_stage, person.id, given=fields)  # RULE-2 to RULE-6
         rules.insert_at_top(conn, deal_id, new_stage)
     return get_deal(conn, deal_id)
 
@@ -207,9 +231,10 @@ def pipeline(conn: Conn):
 
 
 @router.post("/deals/{deal_id}/move", response_model=MoveResult)
-def move_deal(deal_id: int, payload: MoveRequest, conn: Conn):
+def move_deal(deal_id: int, payload: MoveRequest, conn: Conn, person: CurrentPerson):
     get_deal(conn, deal_id)
-    rules.move_deal(conn, deal_id, payload.stage, payload.position)  # RULE-14, RULE-2 to RULE-6
+    # RULE-14, and RULE-2 to RULE-6 when the stage changes
+    rules.move_deal(conn, deal_id, payload.stage, payload.position, person.id)
     board = build_pipeline(conn)
     return {
         "deal": get_deal(conn, deal_id),
